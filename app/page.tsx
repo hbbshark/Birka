@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { HomeState } from "@/components/services/home-state";
 import { BottomNavigation } from "@/components/home/bottom-navigation";
 import { HomeIcon } from "@/components/home/home-icon";
 import { ServiceShortcuts } from "@/components/home/service-shortcuts";
@@ -6,7 +8,7 @@ import { StayCard } from "@/components/home/stay-card";
 
 export default function Home() {
   return (
-    <>
+    <Suspense><HomeState>
       <main className="home-page">
         <h1 className="welcome">Добро пожаловать,<br />Имя</h1>
         <StayCard />
@@ -23,6 +25,6 @@ export default function Home() {
         </section>
       </main>
       <BottomNavigation />
-    </>
+    </HomeState></Suspense>
   );
 }

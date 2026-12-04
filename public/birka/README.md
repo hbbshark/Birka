@@ -16,3 +16,13 @@
 
 preview/cellular.svg, wifi.svg, battery.svg — исходные системные иконки из
 Status bar того же frame. Используются только в /preview, размеры SVG сохранены.
+
+Каталог: [frame 1428:4094](https://www.figma.com/design/xOO76BHpbUGZDWuBmhwS2R/Birka?node-id=1428-4094).
+towels.png, toiletries.png, blanket.png, wifi.png, minibar.png, early.png,
+late.png — дополнительные исходные иллюстрации 1254×1254. Остальные PNG каталога
+совпадают с уже сохранёнными ресурсами главной и переиспользуются.
+home-inactive.svg, services-active.svg, services-indicator.svg — точные варианты
+навигации для Services. Собственные размеры SVG сохранены.
+
+Форма: [frame 1671:3859](https://www.figma.com/design/xOO76BHpbUGZDWuBmhwS2R/Birka?node-id=1671-3859).
+minus.svg, plus.svg, close.svg — исходные иконки счётчика и закрытия панели.

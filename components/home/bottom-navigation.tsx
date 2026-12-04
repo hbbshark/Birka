@@ -11,15 +11,18 @@ const items: { href: string; label: string; icon: HomeIconName }[] = [
   { href: "/account", label: "Профиль", icon: "account" },
 ];
 
-export function BottomNavigation() {
+export function BottomNavigation({ activeTab = "home" }: { activeTab?: "home" | "services" }) {
   return (
     <GlassSurface as="nav" className="bottom-navigation" aria-label="Основная навигация">
-      {items.map((item) => (
-        <Link key={item.href} href={item.href} prefetch={false} className="navigation-link" aria-label={item.label} aria-current={item.href === "/" ? "page" : undefined}>
-          {item.href === "/" && <Image className="active-indicator" src="/birka/active-indicator.svg" width={61.25} height={61.3205} alt="" unoptimized />}
-          <HomeIcon name={item.icon} />
+      {items.map((item) => {
+        const active = item.icon === activeTab;
+        const icon = item.icon === "home" && !active ? "home-inactive" : item.icon === "services" && active ? "services-active" : item.icon;
+        return (
+        <Link key={item.href} href={item.href} prefetch={false} className="navigation-link" aria-label={item.label} aria-current={active ? "page" : undefined}>
+          {active && <Image className="active-indicator" src={activeTab === "services" ? "/birka/services-indicator.svg" : "/birka/active-indicator.svg"} width={activeTab === "services" ? 61.8396 : 61.25} height={activeTab === "services" ? 61.8396 : 61.3205} alt="" unoptimized />}
+          <HomeIcon name={icon} />
         </Link>
-      ))}
+      ); })}
     </GlassSurface>
   );
 }

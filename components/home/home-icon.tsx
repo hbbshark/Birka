@@ -9,6 +9,11 @@ const icons = {
   lock: [15.5, 19.5],
   "switch-booking": [17.5, 17.5],
   "chevron-right": [8, 14.5],
+  "home-inactive": [23.25, 23.3206],
+  "services-active": [23.8396, 23.8396],
+  minus: [17.5, 1.5],
+  plus: [17.5, 17.5],
+  close: [15.5, 15.5],
 } as const;
 
 export type HomeIconName = keyof typeof icons;
