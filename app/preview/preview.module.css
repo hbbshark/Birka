@@ -1,0 +1,89 @@
+.stage {
+  --preview-background: #454545;
+  --preview-metal-light: #777;
+  --preview-metal-mid: #292929;
+  --preview-metal-dark: #050505;
+  --preview-case: #161616;
+  --preview-black: #000;
+  --preview-blue: #173562;
+  --preview-blue-dark: #070e20;
+  --preview-shadow: #0005;
+  --preview-highlight: #ffffff55;
+  --device-width: 417px;
+  --device-height: 876px;
+  --screen-width: 393px;
+  --screen-height: 852px;
+  --device-radius: 72px;
+  --screen-radius: 60px;
+  --device-padding: 10px;
+  --device-border: 2px;
+  --stage-padding: 24px;
+  --island-width: 126px;
+  --island-height: 37px;
+  --island-top: 12px;
+  --status-height: 54px;
+  --camera-size: 12px;
+  --status-text: 17px;
+  --gesture-width: 140px;
+  --gesture-height: 5px;
+  --device-scale: 0.8;
+  display: grid;
+  place-items: center;
+  min-height: 100svh;
+  padding: var(--stage-padding);
+  background: var(--preview-background);
+}
+
+@supports (transform: scale(calc(1px / 1px))) {
+  .stage {
+    --device-scale: min(1, calc((100svh - var(--stage-padding) * 2) / var(--device-height)), calc((100svw - var(--stage-padding) * 2) / var(--device-width)));
+  }
+}
+
+.deviceViewport {
+  position: relative;
+  width: calc(var(--device-width) * var(--device-scale));
+  height: calc(var(--device-height) * var(--device-scale));
+}
+
+.phone {
+  position: absolute;
+  top: 0;
+  left: 0;
+  flex: none;
+  width: var(--device-width);
+  height: var(--device-height);
+  padding: var(--device-padding);
+  border: var(--device-border) solid var(--preview-metal-mid);
+  border-radius: var(--device-radius);
+  background: linear-gradient(110deg, var(--preview-metal-dark), var(--preview-metal-light) 7%, var(--preview-case) 10%, var(--preview-black) 50%, var(--preview-case) 92%, var(--preview-metal-light) 97%, var(--preview-metal-dark));
+  box-shadow: 0 20px 50px var(--preview-shadow), inset 0 0 0 1px var(--preview-highlight), inset 0 0 0 6px var(--preview-black);
+  transform: scale(var(--device-scale));
+  transform-origin: top left;
+}
+
+.screen {
+  position: relative;
+  width: var(--screen-width);
+  height: var(--screen-height);
+  border-radius: var(--screen-radius);
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-canvas);
+  box-shadow: 0 0 0 1px var(--preview-black);
+}
+
+.app { display: block; width: var(--screen-width); height: var(--screen-height); border: 0; }
+.statusBar, .island, .homeIndicator, .sideButtons { pointer-events: none; }
+.statusBar { position: absolute; z-index: 1; inset: 0 0 auto; height: var(--status-height); background: var(--color-canvas); color: var(--preview-black); }
+.time { position: absolute; left: 51px; top: 22px; font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif; font-size: var(--status-text); font-weight: 600; line-height: 1; }
+.indicators { position: absolute; right: 32px; top: 26px; display: flex; align-items: center; gap: 7px; }
+.indicators img { flex: none; max-width: none; }
+.island { position: absolute; z-index: 2; top: var(--island-top); left: 50%; transform: translateX(-50%); width: var(--island-width); height: var(--island-height); border-radius: var(--radius-nav); background: var(--preview-black); }
+.island span { position: absolute; width: var(--camera-size); height: var(--camera-size); right: 10px; top: 12px; border-radius: 50%; background: radial-gradient(circle at 60% 40%, var(--preview-blue), var(--preview-blue-dark) 45%, var(--preview-black) 75%); }
+.homeIndicator { position: absolute; z-index: 2; bottom: 8px; left: 50%; transform: translateX(-50%); width: var(--gesture-width); height: var(--gesture-height); border-radius: var(--radius-nav); background: var(--preview-black); }
+.sideButtons { position: absolute; inset: 0; }
+.sideButtons i { position: absolute; left: -4px; top: 130px; width: 3px; height: 28px; border-radius: 2px; background: linear-gradient(90deg, var(--preview-metal-light), var(--preview-metal-dark)); }
+.sideButtons i:nth-child(2) { top: 187px; height: 56px; }
+.sideButtons i:nth-child(3) { top: 258px; height: 56px; }
+.sideButtons i:nth-child(4) { left: auto; right: -4px; top: 187px; height: 84px; }
