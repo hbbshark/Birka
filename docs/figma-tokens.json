@@ -1,0 +1,794 @@
+{
+  "source": "https://www.figma.com/design/xOO76BHpbUGZDWuBmhwS2R/Birka?node-id=860-678",
+  "inspectedOn": "2026-12-04",
+  "note": "Read-only snapshot. Basic contains 31 variables; semanticRead includes all 36 Semantic variables plus 3 Basic variables referenced during inspection. Prototype collections are separate behavior variables and are not visual tokens. CSS implementation is pending.",
+  "basic": [
+    {
+      "id": "VariableID:965:916",
+      "name": "Colors/White",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#ffffff"
+      }
+    },
+    {
+      "id": "VariableID:965:917",
+      "name": "Colors/White 1",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#fcfcfc"
+      }
+    },
+    {
+      "id": "VariableID:965:918",
+      "name": "Colors/Gray 1",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#f3f4f5"
+      }
+    },
+    {
+      "id": "VariableID:965:941",
+      "name": "Colors/Gray 2",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#e3e5e7"
+      }
+    },
+    {
+      "id": "VariableID:965:942",
+      "name": "Colors/Gray 3",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#666b70"
+      }
+    },
+    {
+      "id": "VariableID:965:943",
+      "name": "Colors/Black",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#24221f"
+      }
+    },
+    {
+      "id": "VariableID:965:952",
+      "name": "Colors/Orange",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#ff742e"
+      }
+    },
+    {
+      "id": "VariableID:965:955",
+      "name": "Colors/Orange soft",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#fff0e5"
+      }
+    },
+    {
+      "id": "VariableID:965:956",
+      "name": "Colors/Red",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#a32e23"
+      }
+    },
+    {
+      "id": "VariableID:965:957",
+      "name": "Colors/Red soft",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#fff0ed"
+      }
+    },
+    {
+      "id": "VariableID:965:958",
+      "name": "Colors/Green",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#235b45"
+      }
+    },
+    {
+      "id": "VariableID:965:959",
+      "name": "Colors/Green soft",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#edf6ef"
+      }
+    },
+    {
+      "id": "VariableID:965:960",
+      "name": "Numbers/16",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 16
+      }
+    },
+    {
+      "id": "VariableID:965:961",
+      "name": "Numbers/14",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 14
+      }
+    },
+    {
+      "id": "VariableID:965:964",
+      "name": "Numbers/20",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 20
+      }
+    },
+    {
+      "id": "VariableID:965:965",
+      "name": "Numbers/50",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 50
+      }
+    },
+    {
+      "id": "VariableID:965:968",
+      "name": "Numbers/353",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 353
+      }
+    },
+    {
+      "id": "VariableID:965:969",
+      "name": "Numbers/169",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 169
+      }
+    },
+    {
+      "id": "VariableID:965:3006",
+      "name": "Numbers/2",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 2
+      }
+    },
+    {
+      "id": "VariableID:965:3007",
+      "name": "Numbers/1,5",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 1.5
+      }
+    },
+    {
+      "id": "VariableID:1120:1607",
+      "name": "Numbers/5",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 5
+      }
+    },
+    {
+      "id": "VariableID:1124:1748",
+      "name": "Colors/Brown",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#482c04"
+      }
+    },
+    {
+      "id": "VariableID:1241:2039",
+      "name": "Numbers/10",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 10
+      }
+    },
+    {
+      "id": "VariableID:1245:4639",
+      "name": "False",
+      "type": "BOOLEAN",
+      "values": {
+        "965:0": false
+      }
+    },
+    {
+      "id": "VariableID:1245:4640",
+      "name": "True",
+      "type": "BOOLEAN",
+      "values": {
+        "965:0": true
+      }
+    },
+    {
+      "id": "VariableID:1433:3406",
+      "name": "Colors/Orange pressed",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#e96220"
+      }
+    },
+    {
+      "id": "VariableID:1433:3407",
+      "name": "Numbers/52",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 52
+      }
+    },
+    {
+      "id": "VariableID:1433:3408",
+      "name": "Numbers/160",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 160
+      }
+    },
+    {
+      "id": "VariableID:1433:3409",
+      "name": "Numbers/Opacity 40",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 40
+      }
+    },
+    {
+      "id": "VariableID:1433:3410",
+      "name": "Numbers/44",
+      "type": "FLOAT",
+      "values": {
+        "965:0": 44
+      }
+    },
+    {
+      "id": "VariableID:1571:6791",
+      "name": "Colors/Orange_secondary",
+      "type": "COLOR",
+      "values": {
+        "965:0": "#f6f4f2"
+      }
+    }
+  ],
+  "semanticRead": [
+    {
+      "id": "VariableID:416:5554",
+      "name": "Colors/BG/background",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/White 1",
+            "value": "#fcfcfc"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:416:5555",
+      "name": "Colors/BG/surface",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Orange_secondary",
+            "value": "#f6f4f2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:416:5557",
+      "name": "Colors/BG/soft",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Orange soft",
+            "value": "#fff0e5"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:416:5558",
+      "name": "Colors/Text/text_black",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Black",
+            "value": "#24221f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:416:5559",
+      "name": "Colors/Text/muted",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Gray 3",
+            "value": "#666b70"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:416:5560",
+      "name": "Colors/BG/line_gray",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Orange_secondary",
+            "value": "#f6f4f2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:416:5561",
+      "name": "Colors/Text/success",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Green",
+            "value": "#235b45"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:416:5562",
+      "name": "Colors/BG/successSoft",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Green soft",
+            "value": "#edf6ef"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:416:5563",
+      "name": "Colors/Text/danger",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Red",
+            "value": "#a32e23"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:416:5564",
+      "name": "Colors/BG/dangerSoft",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Red soft",
+            "value": "#fff0ed"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:446:166",
+      "name": "Colors/BG/button_orange",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Orange",
+            "value": "#ff742e"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:446:167",
+      "name": "Colors/Text/text_white",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/White",
+            "value": "#ffffff"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1007:6021",
+      "name": "Colors/BG/button_black",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Black",
+            "value": "#24221f"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1007:6129",
+      "name": "Colors/Text/text_orange",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Orange",
+            "value": "#ff742e"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1104:3488",
+      "name": "Numbers/Gap ver 2",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/20",
+            "value": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1120:1608",
+      "name": "Numbers/Gap S",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/5",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1124:1749",
+      "name": "Colors/Text/text_brown",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Brown",
+            "value": "#482c04"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1156:7078",
+      "name": "Colors/BG/line_orange",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Orange",
+            "value": "#ff742e"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1241:2040",
+      "name": "Numbers/Gap M",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/10",
+            "value": 10
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1245:4639",
+      "name": "False",
+      "type": "BOOLEAN",
+      "modes": [
+        {
+          "mode": "965:0",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1245:4640",
+      "name": "True",
+      "type": "BOOLEAN",
+      "modes": [
+        {
+          "mode": "965:0",
+          "value": true
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1247:4707",
+      "name": "Numbers/Round XS",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/5",
+            "value": 5
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1433:3411",
+      "name": "Colors/BG/primary_pressed",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Orange pressed",
+            "value": "#e96220"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1433:3412",
+      "name": "Numbers/Button/min_height",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/52",
+            "value": 52
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1433:3413",
+      "name": "Numbers/Button/text_width",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/160",
+            "value": 160
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1433:3414",
+      "name": "Numbers/Button/disabled_opacity",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/Opacity 40",
+            "value": 40
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1433:3415",
+      "name": "Colors/BG/gray_pressed",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Colors/Gray 2",
+            "value": "#e3e5e7"
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:1571:6791",
+      "name": "Colors/Orange_secondary",
+      "type": "COLOR",
+      "modes": [
+        {
+          "mode": "965:0",
+          "value": "#f6f4f2"
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:962",
+      "name": "Numbers/Gap hor",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/16",
+            "value": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:963",
+      "name": "Numbers/Gap ver",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/14",
+            "value": 14
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:966",
+      "name": "Numbers/Round M",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/20",
+            "value": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:967",
+      "name": "Numbers/Round L",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/50",
+            "value": 50
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:970",
+      "name": "Numbers/Width wide",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/353",
+            "value": 353
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:971",
+      "name": "Numbers/Width tight",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/169",
+            "value": 169
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:3008",
+      "name": "Numbers/Stroke 1,5",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/1,5",
+            "value": 1.5
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:3009",
+      "name": "Numbers/Stroke 2",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/2",
+            "value": 2
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:3058",
+      "name": "Numbers/Padding hor",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/20",
+            "value": 20
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:3059",
+      "name": "Numbers/Padding ver",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/16",
+            "value": 16
+          }
+        }
+      ]
+    },
+    {
+      "id": "VariableID:965:3060",
+      "name": "Numbers/Round S",
+      "type": "FLOAT",
+      "modes": [
+        {
+          "mode": "416:0",
+          "value": {
+            "alias": "Numbers/16",
+            "value": 16
+          }
+        }
+      ]
+    }
+  ]
+}
