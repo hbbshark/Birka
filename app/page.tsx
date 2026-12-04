@@ -14,7 +14,7 @@ export default function Home() {
         <StayCard />
         <Link className="booking-link" href="/bookings" prefetch={false}>
           <HomeIcon name="switch-booking" />
-          <span>Сменить бронирование</span>
+          <span>Мои бронирования</span>
         </Link>
         <section className="services-section" aria-labelledby="services-title">
           <Link className="services-heading" href="/services" prefetch={false}>
