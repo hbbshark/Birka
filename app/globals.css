@@ -106,6 +106,33 @@ body {
 h1, h2, p { margin: 0; }
 a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transparent; }
 a:focus-visible { outline: var(--focus-width) solid var(--color-ink); outline-offset: var(--focus-offset); }
+input:focus-visible { outline: var(--focus-width) solid var(--color-ink); outline-offset: var(--focus-offset); }
+.account-page { overflow-wrap: anywhere; }
+.account-page h1 { font-size: var(--text-heading); font-weight: 700; line-height: 1.1; }
+.account-page p { font-size: var(--text-body); line-height: 1.4; }
+.account-form, .account-field, .account-details { display: flex; flex-direction: column; gap: var(--space-column); }
+.account-field { gap: var(--space-small); font-size: var(--text-subtitle); font-weight: 500; }
+.account-field input { width: 100%; min-width: 0; min-height: var(--control-height); padding: var(--space-column); border: var(--control-border) solid var(--color-text-muted); border-radius: var(--radius-control); background: var(--color-on-primary); color: var(--color-ink); font: inherit; }
+.account-note { color: var(--color-text-muted); }
+.account-error, .account-notice { padding: var(--space-row); border-radius: var(--radius-control); }
+.account-error { color: var(--color-danger); background: var(--color-danger-soft); }
+.account-notice { color: var(--color-success); background: var(--color-success-soft); }
+.account-details { margin: 0; padding: var(--space-row); border-radius: var(--radius-card); background: var(--color-muted); }
+.account-details dt { font-size: var(--text-body); color: var(--color-text-muted); }
+.account-details dd { margin: 0; font-size: var(--text-category); }
+.navigation-link-active { background: var(--color-soft); }
+.request-list { display: flex; flex-direction: column; gap: var(--space-section); }
+.request-card { display: flex; flex-direction: column; gap: var(--space-column); padding: var(--space-row); border-radius: var(--radius-card); background: var(--color-muted); }
+.request-card-heading { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-small); }
+.request-card h2 { font-size: var(--text-category); font-weight: 600; }
+.request-status { padding: var(--space-tiny) var(--space-small); border-radius: var(--radius-control); background: var(--color-soft); color: var(--color-brown); font-size: var(--text-body); }
+.request-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+.request-editor summary { cursor: pointer; font-size: var(--text-subtitle); font-weight: 600; padding-block: var(--space-small); }
+.account-field textarea, .account-field select { display: block; width: 100%; min-width: 0; min-height: var(--control-height); padding: var(--space-column); border: var(--control-border) solid var(--color-text-muted); border-radius: var(--radius-control); background: var(--color-on-primary); color: var(--color-ink); font: inherit; }
+.account-field textarea { min-height: var(--comment-height); resize: vertical; }
+.request-delete { align-self: flex-start; padding: var(--space-small) 0; border: 0; background: transparent; color: var(--color-danger); font: inherit; text-decoration: underline; }
+.request-pagination { display: flex; justify-content: space-between; gap: var(--space-column); }
+select:focus-visible, summary:focus-visible { outline: var(--focus-width) solid var(--color-ink); outline-offset: var(--focus-offset); }
 button:focus-visible, textarea:focus-visible { outline: var(--focus-width) solid var(--color-ink); outline-offset: var(--focus-offset); }
 .home-page {
   width: 100%;

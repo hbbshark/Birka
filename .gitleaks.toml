@@ -1,0 +1,16 @@
+title = "Birka: default rules plus explicit Supabase secret/JWT detection"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "birka-supabase-secret"
+description = "Supabase secret key (must never be published)"
+regex = '''sb_secret_[A-Za-z0-9_-]{20,}'''
+keywords = ["sb_secret_"]
+
+[[rules]]
+id = "birka-jwt-review"
+description = "JWT: review purpose and privileges without publishing the token"
+regex = '''eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'''
+keywords = ["eyJ"]
