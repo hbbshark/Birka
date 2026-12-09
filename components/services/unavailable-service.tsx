@@ -1,11 +1,5 @@
-import { notFound } from "next/navigation";
-import { ServiceSheetState } from "./service-sheet-state";
-import { serviceGroups } from "@/lib/services";
-
-export async function UnavailableService({ params }: { params: Promise<{ slug: string }> }) {
+import { ServiceOrderContent, type ServiceOrderSearch } from "./service-order-content";
+export async function UnavailableService({ params, searchParams }: { params: Promise<{ slug: string }>; searchParams: ServiceOrderSearch }) {
   const { slug } = await params;
-  const service = serviceGroups.flatMap(group => group.services).find(service => service.slug === slug);
-  if (!service) notFound();
-  return <ServiceSheetState title={service.lines.join(" ")} />;
+  return <ServiceOrderContent slug={slug} searchParams={searchParams} />;
 }
-

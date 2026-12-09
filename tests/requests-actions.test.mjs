@@ -30,6 +30,46 @@ function load(file, dependencies = {}) {
   return loadedModule.exports;
 }
 const validation = load('lib/requests.ts');
+const serviceConfig = load('lib/service-order.ts');
+
+test('order action redirects only a confirmed save to its own service receipt', async () => {
+  for (const slug of Object.keys(serviceConfig.serviceDefinitions)) {
+    let target;
+    const handler = load('app/requests/create-order.ts', {
+      './actions': { createServiceRequest: async () => ({ savedId: id }) },
+      '@/lib/service-order': serviceConfig, '@/lib/requests': validation,
+      'next/navigation': { RedirectType: { replace: 'replace' }, redirect: (url, type) => { target = { url, type }; throw new Error('test redirect'); } },
+    });
+    await assert.rejects(() => handler.submitServiceOrder({}, form({ service_slug: slug })), /test redirect/);
+    assert.deepEqual(target, { url: `/services/${slug}?receipt=${id}`, type: 'replace' });
+  }
+  const handler = load('app/requests/create-order.ts', {
+    './actions': { createServiceRequest: async () => ({ error: 'Not saved' }) },
+    '@/lib/service-order': serviceConfig, '@/lib/requests': validation,
+    'next/navigation': { RedirectType: {}, redirect: () => { throw new Error('must not redirect'); } },
+  });
+  assert.equal((await handler.submitServiceOrder({}, form())).error, 'Not saved');
+});
+
+test('receipt read validates id and scopes both owner and service, including staff sessions', async () => {
+  const { getServiceReceipt } = load('lib/service-receipt.ts', { './requests': validation });
+  const stored = { id, user_id: userId, slug: 'blanket', quantity: 2, unit_price: 100, total_amount: 200 };
+  const calls = [];
+  const provider = { from(table) {
+    assert.equal(table, 'service_requests');
+    const filters = {};
+    const chain = { select: columns => { calls.push(columns); return chain; }, eq: (key, value) => { filters[key] = value; return chain; }, returns: () => chain,
+      maybeSingle: async () => ({ error: null, data: filters.id === id && filters.user_id === userId && filters['service.slug'] === stored.slug ? stored : null }) };
+    return chain;
+  } };
+  assert.equal(await getServiceReceipt(provider, userId, 'blanket', 'invalid'), null);
+  assert.equal(calls.length, 0);
+  assert.equal(await getServiceReceipt(provider, 'other-owner', 'blanket', id), null);
+  assert.equal(await getServiceReceipt(provider, userId, 'pillow', id), null);
+  const receipt = await getServiceReceipt(provider, userId, 'blanket', id);
+  assert.equal(receipt.savedId, id); assert.equal(receipt.savedTotal, 200); assert.equal(receipt.savedQuantity, 2);
+  assert.ok(calls.every(columns => columns.includes('service:services!inner(slug)')));
+});
 
 function setup({ staff = false, guest = true, results = [], throws = false } = {}) {
   const calls = [];
@@ -38,7 +78,7 @@ function setup({ staff = false, guest = true, results = [], throws = false } = {
   const supabase = { from(table) {
     const chain = {};
     calls.push(['from', table]);
-    for (const method of ['select', 'eq', 'insert', 'update', 'delete']) chain[method] = (...args) => {
+    for (const method of ['select', 'eq', 'insert', 'update', 'delete', 'returns']) chain[method] = (...args) => {
       calls.push([method, ...args]); return chain;
     };
     for (const method of ['single', 'maybeSingle']) chain[method] = async () => {
@@ -49,6 +89,7 @@ function setup({ staff = false, guest = true, results = [], throws = false } = {
   } };
   const actions = load('app/requests/actions.ts', {
     '@/lib/requests': validation,
+    '@/lib/service-order': serviceConfig,
     '@/lib/requests-server': { requestContext: async () => {
       authCalls++;
       if (throws) throw new Error('synthetic offline');
@@ -60,10 +101,10 @@ function setup({ staff = false, guest = true, results = [], throws = false } = {
 }
 function form(values = {}) {
   const result = new FormData();
-  for (const [key, value] of Object.entries({ id, version, quantity: '2', comment: 'Учебная заявка', ...values })) result.set(key, value);
+  for (const [key, value] of Object.entries({ id, version, service_slug: 'pillow', quantity: '2', comment: 'Учебная заявка', ...values })) result.set(key, value);
   return result;
 }
-const ok = data => ({ data, error: null });
+const ok = data => ({ data: data?.user_id ? { service: { slug: "pillow" }, requested_time: null, ...data } : data, error: null });
 
 test('invalid quantity/comment cannot reach Auth or INSERT even bypassing HTML', async () => {
   for (const values of [{ quantity: '0' }, { quantity: '7' }, { quantity: '1.5' }, { quantity: '1e0' }, { comment: 'x'.repeat(501) }]) {
@@ -158,5 +199,121 @@ test('offline context returns friendly errors without private diagnostics', asyn
     const result = await action({}, form({ confirm: 'delete' }));
     assert.ok(result.error && !result.error.includes('synthetic offline'));
     assert.equal(result.savedId, undefined);
+  }
+});
+
+
+test('all catalogue services validate and use the exact server-selected service', async () => {
+  for (const [slug, definition] of Object.entries(serviceConfig.serviceDefinitions)) {
+    const run = setup({ results: [ok({ id: 'service-' + slug }), ok({ id, pricing_pending: ['early','late'].includes(slug), requested_time: definition.timeLabel ? '10:30:00' : null })] });
+    const values = { service_slug: slug, quantity: definition.quantityLabel ? '2' : '1', comment: 'Учебные детали', ...(definition.timeLabel ? { requested_time: '10:30' } : {}), service_id: 'injected', pricing_pending: 'false' };
+    const result = await run.actions.createServiceRequest({}, form(values));
+    assert.equal(result.savedId, id, slug);
+    assert.ok(run.calls.some(call => call[0] === 'eq' && call[1] === 'slug' && call[2] === slug));
+    const payload = run.calls.find(call => call[0] === 'insert')[1];
+    assert.equal(payload.service_id, 'service-' + slug);
+    assert.equal(payload.pricing_pending, undefined);
+    assert.equal(payload.requested_time, definition.timeLabel ? '10:30' : undefined);
+  }
+});
+
+test('invalid slug, fixed quantity, required details and times cannot reach Auth/DB', async () => {
+  for (const values of [
+    { service_slug: '__proto__' }, { service_slug: 'other' },
+    { service_slug: 'wifi', quantity: '1', comment: ' ' },
+    { service_slug: 'cleaning', quantity: '1', requested_time: '07:59' },
+    { service_slug: 'breakfast', requested_time: '24:00' },
+    { service_slug: 'early', quantity: '1' },
+    { service_slug: 'cleaning', quantity: '2', requested_time: '10:00' },
+    { service_slug: 'pillow', requested_time: '10:00' },
+  ]) {
+    const run = setup(); assert.ok((await run.actions.createServiceRequest({}, form(values))).error, JSON.stringify(values));
+    assert.equal(run.authCalls(), 0);
+  }
+});
+
+test('editing a timed service validates the real stored service instead of an injected slug', async () => {
+  const run = setup({ results: [ok({ user_id: userId, status: 'pending', service: { slug: 'cleaning' }, requested_time: '10:00:00' }), ok({ id })] });
+  assert.equal((await run.actions.updateServiceRequest({}, form({ quantity: '1', requested_time: '11:30', service_slug: 'pillow' }))).savedId,id);
+  assert.equal(run.calls.find(call=>call[0]==='update')[1].requested_time,'11:30');
+});
+
+
+test('legacy schema keeps pillow create working with an old projection; other slugs fail closed', async () => {
+  const missing = { data: null, error: { code: '42703' } };
+  const run = setup({ results: [missing, ok({ id: 'legacy-pillow' }), ok({ id, quantity: 2, unit_price: 100, total_amount: 200 })] });
+  assert.equal((await run.actions.createServiceRequest({}, form())).savedId,id);
+  assert.ok(run.calls.some(c=>c[0]==='select' && c[1]==='id,quantity,unit_price,total_amount'));
+  const other=setup({ results:[missing] });
+  assert.ok((await other.actions.createServiceRequest({},form({service_slug:'linen'}))).error);
+  assert.ok(!other.calls.some(c=>c[0]==='insert'));
+});
+
+
+test('cosmetics/minibar allow an empty comment; Wi-Fi still needs problem details', async () => {
+  for (const slug of ['toiletries', 'minibar']) {
+    const run = setup({ results: [ok({ id: 'service-' + slug }), ok({ id })] });
+    assert.equal((await run.actions.createServiceRequest({}, form({ service_slug: slug, quantity: '1', comment: '' }))).savedId, id);
+  }
+  const run = setup();
+  assert.ok((await run.actions.createServiceRequest({}, form({ service_slug: 'wifi', quantity: '1', comment: '' }))).error);
+  assert.equal(run.authCalls(), 0);
+});
+
+function adminSetup({ staff = true, status = 'pending', error = false, missing = false, stale = false, offline = false } = {}) {
+  const calls = [];
+  let reading = true;
+  const supabase = { from(table) {
+    calls.push(['from', table]);
+    const chain = {};
+    for (const method of ['select', 'eq', 'update']) chain[method] = (...args) => { calls.push([method, ...args]); if (method === 'update') reading = false; return chain; };
+    chain.maybeSingle = async () => reading ? { data: missing ? null : { status, updated_at: version }, error: error ? { code: 'synthetic' } : null } : { data: stale ? null : { id }, error: error ? { code: 'synthetic' } : null };
+    return chain;
+  } };
+  const actions = load('app/admin/actions.ts', {
+    '@/lib/requests': validation,
+    '@/lib/requests-server': { requestContext: async () => { if (offline) throw new Error('private connection detail'); return staff === null ? null : { staff, supabase, userId }; } },
+    'next/cache': { revalidatePath: path => calls.push(['revalidatePath', path]) },
+  });
+  return { action: actions.changeRequestStatus, calls };
+}
+
+test('only staff can run admin actions; guests cannot access a row even by id', async () => {
+  for (const staff of [false, null]) {
+    const run = adminSetup({ staff });
+    assert.ok((await run.action({}, form({ status: 'in_progress' }))).error);
+    assert.equal(run.calls.length, 0);
+  }
+});
+
+test('admin actions implement permitted transitions and mutate status only', async () => {
+  for (const [status, target] of [['pending','in_progress'],['in_progress','completed'],['in_progress','cancelled'],['paused','completed'],['paused','cancelled']]) {
+    const run = adminSetup({ status });
+    assert.equal((await run.action({}, form({ status: target, user_id: 'injected', unit_price: '0', quantity: '6', comment: 'replace' }))).savedId, id);
+    assert.deepEqual(JSON.parse(JSON.stringify(run.calls.find(call => call[0] === 'update')[1])), { status: target });
+    for (const [key, value] of [['id',id],['status',status],['updated_at',version]]) assert.ok(run.calls.some(call => call[0] === 'eq' && call[1] === key && call[2] === value));
+    assert.ok(run.calls.some(call => call[0] === 'revalidatePath' && call[1] === '/admin'));
+    assert.ok(run.calls.some(call => call[0] === 'revalidatePath' && call[1] === '/requests'));
+  }
+});
+
+test('admin cannot reopen final requests, skip taking work or submit invalid identity/status', async () => {
+  for (const status of ['completed','cancelled','pending']) for (const target of ['pending','in_progress','completed','cancelled','made-up']) {
+    if (status === 'pending' && target === 'in_progress') continue;
+    const run = adminSetup({ status });
+    assert.ok((await run.action({}, form({ status: target }))).error);
+    assert.ok(!run.calls.some(call => call[0] === 'update'));
+  }
+  for (const values of [{id:'wrong'}, {version:'wrong'}, {status:'made-up'}]) {
+    const run = adminSetup(); assert.ok((await run.action({}, form({status:'in_progress',...values}))).error);
+    assert.equal(run.calls.length,0);
+  }
+});
+
+test('admin stale/missing/failed reads and offline calls never claim status was saved', async () => {
+  for (const options of [{ stale:true }, { missing:true }, { error:true }, { offline:true }]) {
+    const run = adminSetup(options);const result = await run.action({}, form({status:'in_progress'}));
+    assert.ok(result.error); assert.equal(result.savedId,undefined);assert.ok(!result.error.includes('private connection detail'));
+    assert.ok(!run.calls.some(call => call[0] === 'revalidatePath'));
   }
 });

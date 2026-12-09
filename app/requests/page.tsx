@@ -7,6 +7,7 @@ import { RequestCard } from "@/components/requests/request-card";
 import { requestContext } from "@/lib/requests-server";
 import type { ServiceRequest } from "@/lib/requests";
 import { InfoCard } from "@/components/ui/info-card";
+import { RequestsRefresh } from "@/components/requests/requests-refresh";
 
 type Search = Promise<{ page?: string; tab?: string }>;
 
@@ -22,19 +23,26 @@ async function Requests({ searchParams }: { searchParams: Search }) {
   let failed = false;
   try {
     context = await requestContext();
-    if (context) {
+    if (context && !context.staff) {
       let query = context.supabase.from("service_requests").select(
-        "id,room_number,quantity,unit_price,total_amount,comment,status,created_at,updated_at,service:services(name)",
+        "id,room_number,quantity,unit_price,total_amount,comment,status,created_at,updated_at,requested_time,pricing_pending,service:services(name,slug)",
         { count: "exact" },
       );
       if (!context.staff) query = query.eq("user_id", context.userId);
       query = query.in("status", archived ? ["completed", "cancelled"] : ["pending", "in_progress", "paused"]);
-      const result = await query.order("created_at", { ascending: false }).order("id", { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1).returns<ServiceRequest[]>();
+      let result = await query.order("created_at", { ascending: false }).order("id", { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1).returns<ServiceRequest[]>();
+      if (result.error && ["42703", "PGRST204"].includes(result.error.code)) {
+        let legacyQuery = context.supabase.from("service_requests").select("id,room_number,quantity,unit_price,total_amount,comment,status,created_at,updated_at,service:services(name,slug)", { count: "exact" });
+        if (!context.staff) legacyQuery = legacyQuery.eq("user_id", context.userId);
+        result = await legacyQuery.in("status", archived ? ["completed", "cancelled"] : ["pending", "in_progress", "paused"])
+          .order("created_at", { ascending: false }).order("id", { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1).returns<ServiceRequest[]>();
+      }
       rows = result.data ?? [];
       total = result.count ?? 0;
       failed = !!result.error;
     }
   } catch { failed = true; }
+  if (context?.staff) redirect("/admin");
   if (failed) return <section className="screen-state screen-state-error" aria-label="Ошибка загрузки заявок">
     <header className="catalog-header"><h1>Заявки</h1></header>
     <InfoCard title="Не удалось загрузить заявки" tone="danger">Проверьте соединение и попробуйте ещё раз.</InfoCard>
@@ -45,6 +53,7 @@ async function Requests({ searchParams }: { searchParams: Search }) {
   </section>;
   if (!context) redirect("/login");
   return <>
+    <RequestsRefresh />
     <header className="catalog-header"><h1>{context.staff ? "Все заявки" : "Мои заявки"}</h1></header>
     <nav className="status-tabs" aria-label="Разделы заявок">
       <Link href="/requests" aria-current={!archived ? "page" : undefined}>Активные</Link>
@@ -60,6 +69,7 @@ async function Requests({ searchParams }: { searchParams: Search }) {
       {page > 1 && <Link href={href(page - 1)} className="secondary-action">Назад</Link>}
       {page * pageSize < total && <Link href={href(page + 1)} className="secondary-action">Далее</Link>}
     </nav>
+    <BottomNavigation activeTab="requests" />
   </>;
 }
 
@@ -68,6 +78,5 @@ export default function RequestsPage({ searchParams }: { searchParams: Search })
     <main className="catalog-page design-page">
       <Suspense fallback={<LoadingSpinner label="Загружаем заявки" />}><Requests searchParams={searchParams} /></Suspense>
     </main>
-    <BottomNavigation activeTab="requests" />
   </>;
 }

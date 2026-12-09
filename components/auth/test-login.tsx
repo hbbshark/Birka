@@ -10,7 +10,7 @@ export function TestLogin() {
     <form action={action} className="account-form">
       <button className="primary-action" name="account" value="guest_a" disabled={pending}>Гость А</button>
       <button className="primary-action" name="account" value="guest_b" disabled={pending}>Гость Б</button>
-      <button className="primary-action" name="account" value="staff" disabled={pending}>Сотрудник</button>
+      <button className="primary-action" name="account" value="staff" disabled={pending}>Администратор</button>
       {pending && <p role="status">Входим…</p>}
       {state.error && <p className="account-error" role="alert">{state.error}</p>}
     </form>

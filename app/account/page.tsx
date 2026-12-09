@@ -8,7 +8,7 @@ import Image from "next/image";
 import { normalizeContactPhone } from "@/lib/auth-validation";
 
 async function Account() {
-  let profile: { display_name: string; email: string } | null = null;
+  let profile: { display_name: string; email: string; role: string } | null = null;
   let failed = false;
   let signedIn = false;
   let phone: string | undefined;
@@ -19,13 +19,14 @@ async function Account() {
     if (error && error.name !== "AuthSessionMissingError") failed = true;
     if (data.user) {
       phone = normalizeContactPhone(data.user.user_metadata?.contact_phone);
-      const result = await supabase.from("profiles").select("display_name, email").eq("id", data.user.id).single();
+      const result = await supabase.from("profiles").select("display_name, email, role").eq("id", data.user.id).single();
       profile = result.data;
       failed = !!result.error;
     }
   } catch {
     failed = true;
   }
+  if (!failed && profile?.role === "staff") redirect("/admin/account");
   if (failed) return <div className="account-form">
     <p role="alert" className="account-error">Не удалось загрузить профиль. Попробуйте обновить страницу.</p>
     {/* Full navigation retries the failed server read. */}

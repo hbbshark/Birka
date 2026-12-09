@@ -2,7 +2,7 @@ import Link from "next/link";
 import { HomeIcon } from "./home-icon";
 import { money } from "@/lib/requests";
 
-export function StayCard({ total }: { total?: number }) {
+export function StayCard({ total, hasPendingPrices = false }: { total?: number; hasPendingPrices?: boolean }) {
   return (
     <section className={`stay-card${total !== undefined ? " stay-card-with-total" : ""}`} aria-labelledby="stay-title">
       <div className="stay-card-content">
@@ -21,8 +21,8 @@ export function StayCard({ total }: { total?: number }) {
       </Link>
       </div>
       {total !== undefined && <div className="stay-total">
-        <div><h3>К оплате при выезде</h3><p>За заказанные услуги</p></div>
-        <strong>{money(total)}</strong>
+        <div><h3>К оплате при выезде</h3><p>{hasPendingPrices ? "Часть стоимости уточняется" : "За заказанные услуги"}</p></div>
+        <strong className={hasPendingPrices ? "amount-pending" : undefined}>{hasPendingPrices ? total > 0 ? `от ${money(total)}` : "Уточняется" : money(total)}</strong>
       </div>}
     </section>
   );
