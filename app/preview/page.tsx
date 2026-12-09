@@ -1,33 +1,22 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { Suspense } from "react";
+import { PhoneMockup } from "./phone-mockup";
+import { previewScreenPath } from "@/lib/desktop-preview";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import styles from "./preview.module.css";
-import { PhoneScreen } from "./phone-screen";
 
 export const metadata: Metadata = {
   title: "Birka — предпросмотр на iPhone",
   robots: { index: false, follow: false },
 };
 
-export default function PreviewPage() {
-  return (
-    <main className={styles.stage} aria-label="Предпросмотр Birka на iPhone">
-      <div className={styles.deviceViewport}>
-      <div className={styles.phone}>
-        <div className={styles.sideButtons} aria-hidden="true"><i /><i /><i /><i /></div>
-        <PhoneScreen>
-          <div className={styles.statusBar} aria-hidden="true">
-            <span className={styles.time}>9:41</span>
-            <div className={styles.indicators}>
-              <Image src="/birka/preview/cellular.svg" alt="" width={18.7167} height={11.9187} unoptimized />
-              <Image src="/birka/preview/wifi.svg" alt="" width={16.7102} height={12.018} unoptimized />
-              <Image src="/birka/preview/battery.svg" alt="" width={27.2877} height={12.6728} unoptimized />
-            </div>
-          </div>
-          <div className={styles.island} aria-hidden="true"><span /></div>
-          <div className={styles.homeIndicator} aria-hidden="true" />
-        </PhoneScreen>
-      </div>
-      </div>
-    </main>
-  );
+type Search = Promise<{ screen?: string | string[] }>;
+
+async function PreviewScreen({ searchParams }: { searchParams: Search }) {
+  const { screen } = await searchParams;
+  return <PhoneMockup initialPath={previewScreenPath(screen)} />;
+}
+
+export default function PreviewPage({ searchParams }: { searchParams: Search }) {
+  return <Suspense fallback={<main className={styles.stage}><LoadingSpinner label="Загружаем Birka" /></main>}><PreviewScreen searchParams={searchParams} /></Suspense>;
 }

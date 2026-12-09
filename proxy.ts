@@ -1,12 +1,22 @@
 import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { NextResponse, userAgent, type NextRequest } from "next/server";
+import { shouldShowDesktopPreview } from "@/lib/desktop-preview";
 
 export async function proxy(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  if (shouldShowDesktopPreview({ method: request.method, destination: request.headers.get("sec-fetch-dest"), deviceType: userAgent(request).device.type, path, rsc: request.headers.has("rsc") })) {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/preview";
+    destination.search = "";
+    destination.searchParams.set("screen", path + request.nextUrl.search);
+    const preview = NextResponse.rewrite(destination);
+    preview.headers.set("Cache-Control", "private, no-store");
+    return preview;
+  }
   let response = NextResponse.next({ request });
   response.headers.set("Cache-Control", "private, no-store");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const path = request.nextUrl.pathname;
   const protectedPage = !["/login", "/signup"].includes(path) && !path.startsWith("/auth/");
   function login() {
     const destination = request.nextUrl.clone();

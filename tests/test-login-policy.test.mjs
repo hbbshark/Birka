@@ -32,3 +32,32 @@ test('account selector cannot address arbitrary environment variables', () => {
   assert.equal(exported.testAccountPrefix('staff'), 'BIRKA_TEST_STAFF');
   for (const alias of ['__proto__', 'constructor', 'SUPABASE_SERVICE_ROLE_KEY', '../staff', '']) assert.equal(exported.testAccountPrefix(alias), null);
 });
+
+test('public demo needs production opt-in and an exact configured hostname', () => {
+  const allowed = exported.testLoginAllowed;
+  assert.equal(allowed('production', undefined, 'birka-phi.vercel.app', 'true', 'birka-phi.vercel.app'), true);
+  assert.equal(allowed('production', 'false', 'BIRKA-PHI.VERCEL.APP', 'true', ' other.example.com, birka-phi.vercel.app '), true);
+  for (const [mode, host, flag, hosts] of [
+    ['production','birka-phi.vercel.app',undefined,'birka-phi.vercel.app'],
+    ['production','birka-phi.vercel.app','false','birka-phi.vercel.app'],
+    ['production','birka-phi.vercel.app','true',undefined],
+    ['production','other.vercel.app','true','birka-phi.vercel.app'],
+    ['production','birka-phi.vercel.app.evil.test','true','birka-phi.vercel.app'],
+    ['production','birka-phi.vercel.app:443','true','birka-phi.vercel.app'],
+    ['production','birka-phi.vercel.app','true','*.vercel.app'],
+    ['production','birka-phi.vercel.app','true','https://birka-phi.vercel.app/'],
+    ['production',null,'true','birka-phi.vercel.app'],
+    ['production','localhost','true','localhost'],
+    ['development','birka-phi.vercel.app','true','birka-phi.vercel.app'],
+    ['test','birka-phi.vercel.app','true','birka-phi.vercel.app'],
+  ]) assert.equal(allowed(mode, undefined, host, flag, hosts), false, JSON.stringify([mode,host,flag,hosts]));
+});
+
+test('public hostname survives internal Server Action redirects without allowing host chains', () => {
+  const host = exported.loginRequestHost({ get: key => key === 'x-forwarded-host' ? 'birka-phi.vercel.app' : 'localhost:3000' });
+  assert.equal(host, 'birka-phi.vercel.app');
+  assert.equal(exported.testLoginAllowed('production', undefined, host, 'true', host), true);
+  assert.equal(exported.loginRequestHost({ get: key => key === 'host' ? 'localhost:3000' : null }), 'localhost:3000');
+  const chained = exported.loginRequestHost({ get: key => key === 'x-forwarded-host' ? 'birka-phi.vercel.app, other.invalid' : 'birka-phi.vercel.app' });
+  assert.equal(exported.testLoginAllowed('production', undefined, chained, 'true', 'birka-phi.vercel.app'), false);
+});

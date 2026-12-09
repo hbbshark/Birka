@@ -42,3 +42,9 @@ admin-chat.svg22.3465×21.4991, admin-back.svg8×14.5, admin-phone.svg15.9642×1
 скачаны из точных assets Figma. Корневые размеры/пути не изменялись.
 mail.svg20×20 — тот же asset abe4c.svg, переиспользован в рабочей почте.
 Стеклянные кнопки — общий GlassSurface; не картинка экрана из Figma.
+
+brand-icon.png — точный полный export431×431 с прозрачностью из
+[Figma1911:12973](https://www.figma.com/design/xOO76BHpbUGZDWuBmhwS2R/Birka?node-id=1911-12973).
+Оранжевый ярлык, кольцо, текстура и светлый скруглённый фон не перерисовывались.
+Из оригинала подготовлены app/favicon.ico16/32/48/256, app/icon.png431×431
+и app/apple-icon.png180×180; публикация отложена по просьбе пользователя.

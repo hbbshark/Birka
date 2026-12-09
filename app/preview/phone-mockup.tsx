@@ -1,0 +1,27 @@
+import Image from "next/image";
+import styles from "./preview.module.css";
+import { PhoneScreen } from "./phone-screen";
+
+export function PhoneMockup({ initialPath = "/" }: { initialPath?: string }) {
+  return (
+    <main className={styles.stage} aria-label="Предпросмотр Birka на iPhone">
+      <div className={styles.deviceViewport}>
+      <div className={styles.phone}>
+        <div className={styles.sideButtons} aria-hidden="true"><i /><i /><i /><i /></div>
+        <PhoneScreen initialPath={initialPath}>
+          <div className={styles.statusBar} aria-hidden="true">
+            <span className={styles.time}>9:41</span>
+            <div className={styles.indicators}>
+              <Image src="/birka/preview/cellular.svg" alt="" width={18.7167} height={11.9187} unoptimized />
+              <Image src="/birka/preview/wifi.svg" alt="" width={16.7102} height={12.018} unoptimized />
+              <Image src="/birka/preview/battery.svg" alt="" width={27.2877} height={12.6728} unoptimized />
+            </div>
+          </div>
+          <div className={styles.island} aria-hidden="true"><span /></div>
+          <div className={styles.homeIndicator} aria-hidden="true" />
+        </PhoneScreen>
+      </div>
+      </div>
+    </main>
+  );
+}
