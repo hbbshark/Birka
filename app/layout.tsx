@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -14,13 +14,17 @@ export const metadata: Metadata = {
   description: "Информация о проживании и услуги отеля Birka.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#fcfcfc" };
+
+export default function RootLayout({ children, modal }: LayoutProps<"/">) {
   return (
     <html
       lang="ru"
       className={golos.variable}
+      suppressHydrationWarning
     >
-      <body>{children}</body>
+      <head><script dangerouslySetInnerHTML={{ __html: `try{if(window.frameElement?.getAttribute('data-birka-preview')==='iphone')document.documentElement.dataset.preview='iphone'}catch{}` }} /></head>
+      <body>{children}{modal}</body>
     </html>
   );
 }

@@ -1,5 +1,5 @@
-import Link from "next/link";
 import { AuthForm } from "@/components/auth/auth-form";
+import Link from "next/link";
 import { TestLogin } from "@/components/auth/test-login";
 import { headers } from "next/headers";
 import { Suspense } from "react";
@@ -13,10 +13,9 @@ async function LocalAccounts() {
 
 export default function LoginPage() {
   return <main className="home-page account-page">
-    <h1>Вход в Birka</h1>
-    <p>Войдите, чтобы управлять своими заявками.</p>
+    <h1>Вход</h1>
     <Suspense fallback={null}><LocalAccounts /></Suspense>
     <AuthForm mode="login" />
-    <Link href="/" className="secondary-action">На главную</Link>
+    <Link href="/signup" className="secondary-action">Нет аккаунта? Зарегистрируйтесь</Link>
   </main>;
 }

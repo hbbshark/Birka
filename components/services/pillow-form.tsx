@@ -1,31 +1,28 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { GlassSurface } from "@/components/ui/glass-surface";
 import { HomeIcon } from "@/components/home/home-icon";
 import { createServiceRequest } from "@/app/requests/actions";
 import { money, validateRequest } from "@/lib/requests";
+import { InfoCard } from "@/components/ui/info-card";
+import Image from "next/image";
+import { ServiceSheet } from "./service-sheet";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
-export function PillowForm({ unitPrice, demo }: { unitPrice: number; demo?: "success" | "error" }) {
-  const dialogRef = useRef<HTMLDialogElement>(null);
+export function PillowForm({ unitPrice, demo, hasActiveRequest = false }: { unitPrice: number; demo?: "success" | "error"; hasActiveRequest?: boolean }) {
   const router = useRouter();
   const [result, action, pending] = useActionState(createServiceRequest, {});
   const [quantity, setQuantity] = useState(1);
   const [comment, setComment] = useState("");
   const [validationError, setValidationError] = useState("");
   const success = demo === "success" || !!result.savedId;
+  const savedQuantity = result.savedQuantity ?? quantity;
+  const savedPrice = result.savedUnitPrice ?? unitPrice;
+  const savedTotal = result.savedTotal ?? savedQuantity * savedPrice;
   const error = validationError || result.error || (demo === "error" ? "Не удалось отправить заявку. Проверьте данные и попробуйте ещё раз." : "");
-
-  useEffect(() => {
-    const dialog = dialogRef.current;
-    const previousOverflow = document.documentElement.style.overflow;
-    document.documentElement.style.overflow = "hidden";
-    if (dialog && !dialog.open) dialog.showModal();
-    dialog?.focus({ preventScroll: true });
-    return () => { if (dialog?.open) dialog.close(); document.documentElement.style.overflow = previousOverflow; };
-  }, []);
 
   function submit(event: FormEvent<HTMLFormElement>) {
     const invalid = validateRequest(String(quantity), comment);
@@ -38,35 +35,45 @@ export function PillowForm({ unitPrice, demo }: { unitPrice: number; demo?: "suc
   }
 
   return (
-    <dialog ref={dialogRef} className="service-sheet" tabIndex={-1} aria-labelledby="pillow-title" onCancel={event => { event.preventDefault(); router.push("/services"); }}>
-      <div className="sheet-grabber" aria-hidden="true" />
-      <header className="sheet-header">
-        <GlassSurface as="button" className="icon-button" type="button" aria-label="Закрыть оформление услуги" onClick={() => router.push("/services")}><HomeIcon name="close" /></GlassSurface>
-        <h1 id="pillow-title">Дополнительная подушка</h1>
-      </header>
+    <ServiceSheet title="Дополнительная подушка">
+      <div className="sheet-content">
+      {pending && <div className="sheet-pending"><LoadingSpinner label="Отправляем заявку" /></div>}
+      <div className={pending ? "sheet-content-hidden" : undefined} inert={pending || undefined}>
       {success ? <section className="sheet-success" aria-label="Успех отправки">
-        <h2>Заявка оформлена</h2>
-        <p>{demo ? "Демонстрационный режим: заявка не сохранена. Этот экран показывает пример оформления." : "Заявка сохранена в вашем аккаунте. Следите за её статусом в разделе «Заявки»."}</p>
-        {!demo && <Link className="primary-action" href="/requests">Мои заявки</Link>}
-        <button className={demo ? "primary-action" : "secondary-action"} type="button" onClick={() => router.push("/services")}>Вернуться к услугам</button>
+        <InfoCard title={demo ? "Пример подтверждения" : "Заявка отправлена"} tone="success">
+          {demo ? "Демонстрационный режим: заявка не сохранена." : "Заявка сохранена в вашем аккаунте"}
+        </InfoCard>
+        <div className="success-quote">
+          <div className="success-quote-card">
+            <div className="success-quote-row"><div><strong>Дополнительная подушка</strong><p>{savedQuantity} шт. × {money(savedPrice)}</p></div><strong>{money(savedTotal)}</strong></div>
+            <div className="success-quote-divider"><Image src="/birka/quote-divider.svg" width={321} height={1} alt="" unoptimized /></div>
+            <div className="success-quote-row"><strong>Итого</strong><strong>{money(savedTotal)}</strong></div>
+          </div>
+          <p>Оплата производится при выселении</p>
+        </div>
+        <p className="muted-text">Статус и время выполнения появятся в разделе «Мои заявки»</p>
+        <Link className="primary-action" href={demo ? "/services" : "/requests"}>{demo ? "Вернуться к услугам" : "Посмотреть статус"}</Link>
       </section> : <form className="service-form" action={action} onSubmit={submit} aria-busy={pending}>
         {demo && <p className="account-note">Демонстрация КТ-2: отправка не сохраняет заявку.</p>}
+        {hasActiveRequest && <aside role="status" className="repeat-warning"><InfoCard title="Хотите отправить заявку повторно?" tone="danger">Видим, что у вас уже есть такая заявка. Её статус можно отследить в разделе «Мои заявки»</InfoCard></aside>}
         <input type="hidden" name="quantity" value={quantity} />
         <div className="quantity-row">
-          <div><h2>Количество</h2><p className="muted-text">По тарифу отеля</p></div>
+          <div><h2>Количество</h2><p className="muted-text">{money(unitPrice)}/шт.</p></div>
           <div className="quantity-control" role="group" aria-label="Количество подушек">
             <GlassSurface as="button" className="icon-button" type="button" aria-label="Уменьшить количество" disabled={pending || quantity === 0} onClick={() => setQuantity(n => n - 1)}><HomeIcon name="minus" /></GlassSurface>
             <output className="quantity-value" aria-live="polite" aria-label="Выбранное количество">{quantity}</output>
             <GlassSurface as="button" className="icon-button" type="button" aria-label="Увеличить количество" disabled={pending || quantity === 6} onClick={() => setQuantity(n => n + 1)}><HomeIcon name="plus" /></GlassSurface>
           </div>
         </div>
-        <div className="quote"><div className="quote-total"><span>Стоимость</span><output aria-live="polite">{money(quantity * unitPrice)}</output></div><p className="muted-text">Оплата производится при выселении. Итоговый тариф проверяется при сохранении.</p></div>
-        <div className="comment-field"><label htmlFor="pillow-comment">Комментарий</label><p id="comment-hint" className="muted-text">Необязательно</p><textarea id="pillow-comment" name="comment" placeholder="Например: нужна подушка помягче" value={comment} onChange={event => setComment(event.target.value)} disabled={pending} maxLength={500} aria-describedby={error ? "comment-hint form-error" : "comment-hint"} /></div>
+        <div className="quote"><div className="quote-total"><span>Стоимость</span><output aria-live="polite">{money(quantity * unitPrice)}</output></div><p className="muted-text">Оплата производится при выселении</p></div>
+        <div className="comment-field"><div className="comment-label"><label htmlFor="pillow-comment">Комментарий</label><p id="comment-hint" className="muted-text">(Необязательно)</p></div><textarea id="pillow-comment" name="comment" placeholder="Например: оставьте у двери" value={comment} onChange={event => setComment(event.target.value)} disabled={pending} maxLength={500} aria-describedby={error ? "comment-hint form-error" : "comment-hint"} /></div>
         <aside className="availability"><h2>Доступно с 8:00 до 22:00</h2><p className="muted-text">Время выполнения уточнит команда отеля. Следите за статусом</p></aside>
-        {error && <p id="form-error" className="form-error" role="alert">{error}</p>}
+        {error && <div id="form-error" role="alert"><InfoCard title="Не удалось отправить заявку" tone="danger">{error}</InfoCard></div>}
         <button className="primary-action" type="submit" disabled={pending}>{pending ? "Отправляем…" : demo === "error" ? "Повторить отправку" : "Отправить заявку"}</button>
         {result.error && <Link href="/requests" className="secondary-action">Проверить мои заявки</Link>}
       </form>}
-    </dialog>
+      </div>
+      </div>
+    </ServiceSheet>
   );
 }

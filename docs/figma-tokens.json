@@ -330,10 +330,7 @@
       "modes": [
         {
           "mode": "416:0",
-          "value": {
-            "alias": "Colors/Orange_secondary",
-            "value": "#f6f4f2"
-          }
+          "value": "#e3e5e7"
         }
       ]
     },
@@ -790,5 +787,6 @@
         }
       ]
     }
-  ]
+  ],
+  "lineGrayCheckedOn": "2026-12-09"
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import styles from "./preview.module.css";
+import { PhoneScreen } from "./phone-screen";
 
 export const metadata: Metadata = {
   title: "Birka — предпросмотр на iPhone",
@@ -13,8 +14,7 @@ export default function PreviewPage() {
       <div className={styles.deviceViewport}>
       <div className={styles.phone}>
         <div className={styles.sideButtons} aria-hidden="true"><i /><i /><i /><i /></div>
-        <div className={styles.screen}>
-          <iframe className={styles.app} src="/" title="Приложение Birka — интерактивный экран iPhone" />
+        <PhoneScreen>
           <div className={styles.statusBar} aria-hidden="true">
             <span className={styles.time}>9:41</span>
             <div className={styles.indicators}>
@@ -25,7 +25,7 @@ export default function PreviewPage() {
           </div>
           <div className={styles.island} aria-hidden="true"><span /></div>
           <div className={styles.homeIndicator} aria-hidden="true" />
-        </div>
+        </PhoneScreen>
       </div>
       </div>
     </main>

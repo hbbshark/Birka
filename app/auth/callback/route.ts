@@ -9,7 +9,7 @@ export async function GET(request: Request) {
     try {
       const supabase = await createClient();
       const { error } = await supabase.auth.exchangeCodeForSession(code);
-      if (!error) destination.pathname = "/account";
+      if (!error) destination.pathname = "/";
     } catch {
       // Do not echo provider errors or confirmation codes into the URL or logs.
     }

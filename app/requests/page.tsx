@@ -1,3 +1,4 @@
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import Link from "next/link";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -5,11 +6,14 @@ import { BottomNavigation } from "@/components/home/bottom-navigation";
 import { RequestCard } from "@/components/requests/request-card";
 import { requestContext } from "@/lib/requests-server";
 import type { ServiceRequest } from "@/lib/requests";
+import { InfoCard } from "@/components/ui/info-card";
 
-type Search = Promise<{ page?: string }>;
+type Search = Promise<{ page?: string; tab?: string }>;
 
 async function Requests({ searchParams }: { searchParams: Search }) {
-  const { page: value } = await searchParams;
+  const { page: value, tab } = await searchParams;
+  const archived = tab === "completed";
+  const href = (number: number) => `/requests?tab=${archived ? "completed" : "active"}&page=${number}`;
   const page = value && /^[1-9]\d{0,4}$/.test(value) ? Number(value) : 1;
   const pageSize = 20;
   let context;
@@ -24,6 +28,7 @@ async function Requests({ searchParams }: { searchParams: Search }) {
         { count: "exact" },
       );
       if (!context.staff) query = query.eq("user_id", context.userId);
+      query = query.in("status", archived ? ["completed", "cancelled"] : ["pending", "in_progress", "paused"]);
       const result = await query.order("created_at", { ascending: false }).order("id", { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1).returns<ServiceRequest[]>();
       rows = result.data ?? [];
       total = result.count ?? 0;
@@ -31,32 +36,37 @@ async function Requests({ searchParams }: { searchParams: Search }) {
     }
   } catch { failed = true; }
   if (failed) return <section className="screen-state screen-state-error" aria-label="Ошибка загрузки заявок">
-    <div><h2>Не удалось загрузить заявки</h2><p>Проверьте соединение и попробуйте ещё раз.</p></div>
+    <header className="catalog-header"><h1>Заявки</h1></header>
+    <InfoCard title="Не удалось загрузить заявки" tone="danger">Проверьте соединение и попробуйте ещё раз.</InfoCard>
+    {/* Full navigation retries the failed server read. */}
+    {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
     <a className="primary-action" href="/requests">Попробовать снова</a>
     <Link href="/account" className="secondary-action">Проверить аккаунт</Link>
   </section>;
   if (!context) redirect("/login");
   return <>
-    <h1>{context.staff ? "Все заявки" : "Мои заявки"}</h1>
-    <p>{context.staff ? "Заявки гостей отеля. Можно изменить статус и данные заказа." : "Здесь отображаются ваши сохранённые заявки."}</p>
-    <Link href="/services/pillow" className="primary-action">Заказать подушку</Link>
-    {!rows.length ? <section className="screen-state">
-      <h2>{page === 1 ? "Заявок пока нет" : "На этой странице заявок нет"}</h2>
-      <p>{page === 1 ? "Оформите услугу — она появится здесь." : "Вернитесь к началу списка."}</p>
-      {page > 1 && <Link href="/requests" className="secondary-action">К началу списка</Link>}
-    </section> : <div className="request-list">{rows.map(request => <RequestCard key={request.id} request={request} staff={context.staff} />)}</div>}
-    <nav className="request-pagination" aria-label="Страницы заявок">
-      {page > 1 && <Link href={`/requests?page=${page - 1}`} className="secondary-action">Назад</Link>}
-      {page * pageSize < total && <Link href={`/requests?page=${page + 1}`} className="secondary-action">Далее</Link>}
+    <header className="catalog-header"><h1>{context.staff ? "Все заявки" : "Мои заявки"}</h1></header>
+    <nav className="status-tabs" aria-label="Разделы заявок">
+      <Link href="/requests" aria-current={!archived ? "page" : undefined}>Активные</Link>
+      <Link href="/requests?tab=completed" aria-current={archived ? "page" : undefined}>Завершенные</Link>
     </nav>
-    <a href={`/requests?page=${page}`} className="secondary-action">Обновить список</a>
+    {!rows.length ? <>
+      <InfoCard title={page > 1 ? "На этой странице заявок нет" : archived ? "Здесь отображаются выполненные заявки" : "Здесь появятся ваши заявки"}>
+        {page > 1 ? "Вернитесь к началу списка." : archived ? "После завершения предоставления услуги её статус сохранится здесь." : "Выберите услугу — после заказа её статус сохранится здесь."}
+      </InfoCard>
+      {page > 1 && <Link href="/requests" className="secondary-action">К началу списка</Link>}
+    </> : <div className="request-list">{rows.map(request => <RequestCard key={request.id} request={request} staff={context.staff} />)}</div>}
+    <nav className="request-pagination" aria-label="Страницы заявок">
+      {page > 1 && <Link href={href(page - 1)} className="secondary-action">Назад</Link>}
+      {page * pageSize < total && <Link href={href(page + 1)} className="secondary-action">Далее</Link>}
+    </nav>
   </>;
 }
 
 export default function RequestsPage({ searchParams }: { searchParams: Search }) {
   return <>
-    <main className="home-page account-page">
-      <Suspense fallback={<p role="status">Загружаем заявки…</p>}><Requests searchParams={searchParams} /></Suspense>
+    <main className="catalog-page design-page">
+      <Suspense fallback={<LoadingSpinner label="Загружаем заявки" />}><Requests searchParams={searchParams} /></Suspense>
     </main>
     <BottomNavigation activeTab="requests" />
   </>;

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { HomeIcon } from "./home-icon";
+import { money } from "@/lib/requests";
 
-export function StayCard() {
+export function StayCard({ total }: { total?: number }) {
   return (
-    <section className="stay-card" aria-labelledby="stay-title">
+    <section className={`stay-card${total !== undefined ? " stay-card-with-total" : ""}`} aria-labelledby="stay-title">
+      <div className="stay-card-content">
       <h2 id="stay-title" className="stay-label">Ваш номер</h2>
       <div className="room-row">
         <p className="room-number">312</p>
@@ -17,6 +19,11 @@ export function StayCard() {
         <HomeIcon name="lock" />
         <span>Открыть дверь</span>
       </Link>
+      </div>
+      {total !== undefined && <div className="stay-total">
+        <div><h3>К оплате при выезде</h3><p>За заказанные услуги</p></div>
+        <strong>{money(total)}</strong>
+      </div>}
     </section>
   );
 }

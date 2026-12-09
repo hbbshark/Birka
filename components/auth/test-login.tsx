@@ -7,7 +7,6 @@ export function TestLogin() {
   const [state, action, pending] = useActionState(testSignIn, {});
   return <section className="account-form" aria-label="Тестовые аккаунты">
     <h2>Быстрый вход для тестов</h2>
-    <p className="account-note">Локальная разработка · существующие аккаунты</p>
     <form action={action} className="account-form">
       <button className="primary-action" name="account" value="guest_a" disabled={pending}>Гость А</button>
       <button className="primary-action" name="account" value="guest_b" disabled={pending}>Гость Б</button>

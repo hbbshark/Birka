@@ -26,3 +26,10 @@ home-inactive.svg, services-active.svg, services-indicator.svg — точные 
 
 Форма: [frame 1671:3859](https://www.figma.com/design/xOO76BHpbUGZDWuBmhwS2R/Birka?node-id=1671-3859).
 minus.svg, plus.svg, close.svg — исходные иконки счётчика и закрытия панели.
+
+Сверка 9 декабря: account-active.svg/account-indicator.svg — точные активные
+иконка/индикатор Account из 1428:4271; requests-active.svg/requests-indicator.svg —
+из 1428:4260. info.svg, phone.svg, mail.svg — личный кабинет 1428:4271.
+quote-divider.svg — исходный разделитель 321×1 из подтверждения 1687:12548.
+Корневые размеры SVG не редактировались. Info 24×24 размещён в слоте 18×18
+через масштаб обёртки; account в строке данных — масштаб компонента 20/24.

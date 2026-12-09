@@ -1,5 +1,17 @@
 export type AuthState = { error?: string; notice?: string };
 
+export function normalizeContactPhone(value: unknown): string | undefined {
+  if (typeof value !== "string") return undefined;
+  const input = value.trim();
+  if (!input || input.length > 40 || !/^\+?[\d\s()-]+$/.test(input)) return undefined;
+  let digits = input.replace(/\D/g, "");
+  if (!input.startsWith("+")) {
+    if (digits.length === 10) digits = `7${digits}`;
+    else if (digits.length === 11 && digits.startsWith("8")) digits = `7${digits.slice(1)}`;
+  }
+  return /^[1-9]\d{9,14}$/.test(digits) ? `+${digits}` : undefined;
+}
+
 export function validateCredentials(email: string, password: string, name?: string): string | undefined {
   if (!email || email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     return "Введите корректный email.";

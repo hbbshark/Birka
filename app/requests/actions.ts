@@ -29,11 +29,16 @@ export async function createServiceRequest(_previous: RequestActionState, form: 
     if (!service.data) return { error: "Заказ подушек сейчас недоступен. Попробуйте позже." };
     const result = await supabase.from("service_requests").insert({
       user_id: userId, service_id: service.data.id, quantity: Number(quantity), comment: comment.trim(),
-    }).select("id").single();
+    }).select("id,quantity,unit_price,total_amount").single();
     if (result.error) return { error: requestError(result.error.code) };
     if (!result.data) return { error: "Не удалось подтвердить сохранение. Проверьте список заявок перед повторной отправкой." };
     revalidatePath("/requests");
-    return { savedId: result.data.id, notice: "Заявка сохранена. Следите за статусом в разделе «Заявки»." };
+    revalidatePath("/");
+    revalidatePath("/services/pillow");
+    return { savedId: result.data.id, savedQuantity: result.data.quantity,
+      savedUnitPrice: result.data.unit_price == null ? undefined : Number(result.data.unit_price),
+      savedTotal: result.data.total_amount == null ? undefined : Number(result.data.total_amount),
+      notice: "Заявка сохранена. Следите за статусом в разделе «Заявки»." };
   } catch {
     return { error: "Не удалось подтвердить отправку. Проверьте список заявок перед повторной попыткой." };
   }
@@ -64,6 +69,8 @@ export async function updateServiceRequest(_previous: RequestActionState, form: 
     if (result.error) return { error: requestError(result.error.code) };
     if (!result.data) return { error: unavailable };
     revalidatePath("/requests");
+    revalidatePath("/");
+    revalidatePath("/services/pillow");
     return { savedId: result.data.id, notice: "Изменения сохранены." };
   } catch {
     return { error: "Не удалось подтвердить изменение. Обновите список и проверьте заявку." };
@@ -84,6 +91,8 @@ export async function deleteServiceRequest(_previous: RequestActionState, form: 
     if (result.error) return { error: requestError(result.error.code) };
     if (!result.data) return { error: unavailable };
     revalidatePath("/requests");
+    revalidatePath("/");
+    revalidatePath("/services/pillow");
     return { savedId: result.data.id, notice: "Заявка удалена." };
   } catch {
     return { error: "Не удалось подтвердить удаление. Обновите список и проверьте заявку." };

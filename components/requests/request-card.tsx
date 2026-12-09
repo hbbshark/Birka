@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { deleteServiceRequest, updateServiceRequest } from "@/app/requests/actions";
 import { money, requestStatuses, type ServiceRequest } from "@/lib/requests";
+import { StatusBadge } from "@/components/ui/status-badge";
 
 export function RequestCard({ request, staff }: { request: ServiceRequest; staff: boolean }) {
   const [update, updateAction, updating] = useActionState(updateServiceRequest, {});
@@ -13,10 +14,15 @@ export function RequestCard({ request, staff }: { request: ServiceRequest; staff
   if (deletion.savedId) return <p role="status">Заявка удалена.</p>;
 
   return <article className="request-card" aria-label={`Заявка ${request.id.slice(0, 8)}`}>
-    <header className="request-card-heading">
+    <details className="request-disclosure">
+    <summary aria-label={`Открыть заявку ${request.service?.name ?? "Услуга отеля"}`}>
+    <div className="request-card-heading">
       <h2>{request.service?.name ?? "Услуга отеля"}</h2>
-      <span className="request-status">{requestStatuses[request.status]}</span>
-    </header>
+      <StatusBadge status={request.status} />
+    </div>
+    <p className="request-card-descriptor">{request.quantity} шт. · {money(request.total_amount)}{staff ? ` · Номер ${request.room_number}` : ""}</p>
+    </summary>
+    <div className="request-expanded">
     <p className="account-note">№ {request.id.slice(0, 8)} · {new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Moscow" }).format(new Date(request.created_at))}</p>
     <p>Номер {request.room_number} · {request.quantity} шт. × {money(request.unit_price)}</p>
     <p><strong>Стоимость: {money(request.total_amount)}</strong></p>
@@ -53,5 +59,6 @@ export function RequestCard({ request, staff }: { request: ServiceRequest; staff
       </form>}
       {deletion.error && <p className="account-error" role="alert">{deletion.error}</p>}
     </> : <p className="account-note">Заявка уже принята в работу. Для изменений обратитесь к сотруднику.</p>}
+    </div></details>
   </article>;
 }

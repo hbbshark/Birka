@@ -74,6 +74,7 @@
 }
 
 .app { display: block; width: var(--screen-width); height: var(--screen-height); border: 0; }
+.statusShade { position: absolute; z-index: 3; inset: 0 0 auto; height: var(--status-height); background: var(--sheet-backdrop); pointer-events: none; }
 .statusBar, .island, .homeIndicator, .sideButtons { pointer-events: none; }
 .statusBar { position: absolute; z-index: 1; inset: 0 0 auto; height: var(--status-height); background: var(--color-canvas); color: var(--preview-black); }
 .time { position: absolute; left: 51px; top: 22px; font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif; font-size: var(--status-text); font-weight: 600; line-height: 1; }

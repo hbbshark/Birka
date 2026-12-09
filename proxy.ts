@@ -6,7 +6,18 @@ export async function proxy(request: NextRequest) {
   response.headers.set("Cache-Control", "private, no-store");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return response;
+  const path = request.nextUrl.pathname;
+  const protectedPage = !["/login", "/signup"].includes(path) && !path.startsWith("/auth/");
+  function login() {
+    const destination = request.nextUrl.clone();
+    destination.pathname = "/login";
+    destination.search = "";
+    const next = NextResponse.redirect(destination);
+    response.cookies.getAll().forEach(cookie => next.cookies.set(cookie));
+    next.headers.set("Cache-Control", "private, no-store");
+    return next;
+  }
+  if (!url || !key) return protectedPage ? login() : response;
 
   const supabase = createServerClient(url, key, {
     cookies: {
@@ -21,14 +32,16 @@ export async function proxy(request: NextRequest) {
     },
   });
   try {
-    await supabase.auth.getClaims();
+    const { data } = await supabase.auth.getClaims();
+    if (protectedPage && !data?.claims) return login();
   } catch {
     // The page/action performs its own verified check and shows a retry message.
     // Do not log cookie values, user records or provider error objects.
+    if (protectedPage) return login();
   }
   return response;
 }
 
 export const config = {
-  matcher: ["/account/:path*", "/login", "/signup", "/auth/:path*", "/requests/:path*", "/services/pillow"],
+  matcher: ["/", "/account/:path*", "/login", "/signup", "/auth/:path*", "/requests/:path*", "/services/:path*", "/bookings/:path*", "/door/:path*", "/chat/:path*"],
 };

@@ -1,13 +1,13 @@
 export const requestStatuses = {
-  pending: "Ожидает обработки",
-  in_progress: "В работе",
-  paused: "Приостановлена",
-  completed: "Выполнена",
-  cancelled: "Отменена",
+  pending: "В обработке",
+  in_progress: "В процессе",
+  paused: "Приостановлено",
+  completed: "Исполнено",
+  cancelled: "Отменен",
 } as const;
 
 export type RequestStatus = keyof typeof requestStatuses;
-export type RequestActionState = { error?: string; notice?: string; savedId?: string };
+export type RequestActionState = { error?: string; notice?: string; savedId?: string; savedQuantity?: number; savedUnitPrice?: number; savedTotal?: number };
 export type ServiceRequest = {
   id: string;
   room_number: string;
@@ -36,7 +36,7 @@ export function isRequestStatus(value: string): value is RequestStatus {
 }
 
 export function money(value: number | string) {
-  return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", maximumFractionDigits: 2 }).format(Number(value));
+  return new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(Number(value));
 }
 
 export function requestError(code?: string) {
