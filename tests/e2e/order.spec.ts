@@ -15,6 +15,15 @@ test.beforeEach(async ({ request }) => {
 test("AC-1–5: order persists, belongs to its guest, moves through work and archive", async ({ browser, page }) => {
   await login(page, "guest");
   await page.goto("/services/pillow");
+  // BUG-001: returning to the minimum must disable decrement before placing an order.
+  const quantity = page.getByRole("status", { name: "Выбранное количество", exact: true });
+  const decrement = page.getByRole("button", { name: "Уменьшить количество", exact: true });
+  await expect(quantity).toHaveText("1");
+  await page.getByRole("button", { name: "Увеличить количество" }).tap();
+  await expect(quantity).toHaveText("2");
+  await decrement.tap();
+  await expect(quantity).toHaveText("1");
+  await expect(decrement).toBeDisabled();
   await page.getByRole("button", { name: "Увеличить количество" }).tap();
   await page.getByLabel("Комментарий", { exact: true }).fill("Оставьте у двери");
   await page.getByRole("button", { name: "Отправить заявку", exact: true }).tap();

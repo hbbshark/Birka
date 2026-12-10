@@ -70,7 +70,7 @@ export function ServiceOrderForm({ slug, unitPrice, pricingMode, demo, hasActive
         <div className="quantity-row">
           <div><h2>{definition.quantityLabel}</h2><p className="muted-text">{money(unitPrice)}/{definition.unit}</p></div>
           <div className="quantity-control" role="group" aria-label={definition.quantityLabel}>
-            <GlassSurface as="button" className="icon-button" type="button" aria-label="Уменьшить количество" disabled={pending || quantity === 0} onClick={() => setQuantity(n => n - 1)}><HomeIcon name="minus" /></GlassSurface>
+            <GlassSurface as="button" className="icon-button" type="button" aria-label="Уменьшить количество" disabled={pending || quantity <= 1} onClick={() => setQuantity(n => Math.max(1, n - 1))}><HomeIcon name="minus" /></GlassSurface>
             <output className="quantity-value" aria-live="polite" aria-label="Выбранное количество">{quantity}</output>
             <GlassSurface as="button" className="icon-button" type="button" aria-label="Увеличить количество" disabled={pending || quantity === 6} onClick={() => setQuantity(n => n + 1)}><HomeIcon name="plus" /></GlassSurface>
           </div>
