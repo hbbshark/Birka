@@ -44,3 +44,7 @@ supabase/.branches/
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Playwright artifacts and isolated fixture workspaces
+/test-results/
+/playwright-report/
