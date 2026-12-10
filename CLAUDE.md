@@ -12,7 +12,8 @@ Tailwind CSS 4.3.3, ESLint 10.16.0. Источник точных версий �
 в node_modules/next/dist/docs, если оно доступно.
 
 Из корня проекта: npm.cmd ci; npm.cmd run dev; npm.cmd run lint;
-npx.cmd tsc --noEmit; npm.cmd run build; npm.cmd test.
+npm.cmd run typecheck; npm.cmd run build; npm.cmd test.
+typecheck сначала вызывает next typegen: LayoutProps требует сгенерированных типов.
 Node-тесты tests/*.test.mjs проверяют actions и проверяющий код доступа на
 изолированных синтетических ответах, без живой базы. Они не подтверждают RLS.
 Постоянные браузерные e2e: npm.cmd run test:e2e; установка браузера —

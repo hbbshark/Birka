@@ -7,7 +7,7 @@
 
 ```powershell
 npm.cmd run lint
-npx.cmd tsc --noEmit
+npm.cmd run typecheck
 npm.cmd test
 npx.cmd playwright install chromium
 npm.cmd run test:e2e
