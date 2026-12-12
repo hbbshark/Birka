@@ -82,3 +82,14 @@ test("AC-6: rejected save never shows success or creates a visible order", async
   await expect(page.getByRole("heading", { name: "Заявка отправлена", exact: true })).toHaveCount(0);
   await page.goto("/requests"); await expect(page.locator(".request-card")).toHaveCount(0);
 });
+
+test("Preview monitoring drill shows a product error and retry restores requests", async ({ page }) => {
+  await login(page, "guest");
+  await page.goto("/requests?monitor=read-error");
+  await expect(page.getByRole("heading", { name: "Не удалось загрузить заявки", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Мои заявки", exact: true })).toHaveCount(0);
+  await page.getByRole("link", { name: "Попробовать снова", exact: true }).tap();
+  await expect(page).toHaveURL(/\/requests$/);
+  await expect(page.getByRole("heading", { name: "Мои заявки", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Не удалось загрузить заявки", exact: true })).toHaveCount(0);
+});

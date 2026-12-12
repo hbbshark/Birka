@@ -8,11 +8,12 @@ import { requestContext } from "@/lib/requests-server";
 import type { ServiceRequest } from "@/lib/requests";
 import { InfoCard } from "@/components/ui/info-card";
 import { RequestsRefresh } from "@/components/requests/requests-refresh";
+import { reportRequestsLoadFailure, simulateRequestsReadFailure } from "@/lib/requests-monitoring";
 
-type Search = Promise<{ page?: string; tab?: string }>;
+type Search = Promise<{ page?: string; tab?: string; monitor?: string }>;
 
 async function Requests({ searchParams }: { searchParams: Search }) {
-  const { page: value, tab } = await searchParams;
+  const { page: value, tab, monitor } = await searchParams;
   const archived = tab === "completed";
   const href = (number: number) => `/requests?tab=${archived ? "completed" : "active"}&page=${number}`;
   const page = value && /^[1-9]\d{0,4}$/.test(value) ? Number(value) : 1;
@@ -24,6 +25,7 @@ async function Requests({ searchParams }: { searchParams: Search }) {
   try {
     context = await requestContext();
     if (context && !context.staff) {
+      simulateRequestsReadFailure(monitor);
       let query = context.supabase.from("service_requests").select(
         "id,room_number,quantity,unit_price,total_amount,comment,status,created_at,updated_at,requested_time,pricing_pending,service:services(name,slug)",
         { count: "exact" },
@@ -43,7 +45,9 @@ async function Requests({ searchParams }: { searchParams: Search }) {
     }
   } catch { failed = true; }
   if (context?.staff) redirect("/admin");
-  if (failed) return <section className="screen-state screen-state-error" aria-label="Ошибка загрузки заявок">
+  if (failed) {
+    reportRequestsLoadFailure();
+    return <section className="screen-state screen-state-error" aria-label="Ошибка загрузки заявок">
     <header className="catalog-header"><h1>Заявки</h1></header>
     <InfoCard title="Не удалось загрузить заявки" tone="danger">Проверьте соединение и попробуйте ещё раз.</InfoCard>
     {/* Full navigation retries the failed server read. */}
@@ -51,6 +55,7 @@ async function Requests({ searchParams }: { searchParams: Search }) {
     <a className="primary-action" href="/requests">Попробовать снова</a>
     <Link href="/account" className="secondary-action">Проверить аккаунт</Link>
   </section>;
+  }
   if (!context) redirect("/login");
   return <>
     <RequestsRefresh />

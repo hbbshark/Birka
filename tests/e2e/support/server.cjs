@@ -24,6 +24,9 @@ const services=Object.entries(definitions.serviceDefinitions).map(([slug,def],i)
 let app;
 const env = { ...process.env, BIRKA_DEMO_LOGIN_ENABLED:'false', BIRKA_TEST_LOGIN_ENABLED:'true', BIRKA_TEST_GUEST_A_EMAIL:'guest@example.invalid', BIRKA_TEST_GUEST_A_PASSWORD:'Synthetic-password-123', BIRKA_TEST_GUEST_B_EMAIL:'guest-b@example.invalid', BIRKA_TEST_GUEST_B_PASSWORD:'Synthetic-password-123', BIRKA_TEST_STAFF_EMAIL:'staff@example.invalid', BIRKA_TEST_STAFF_PASSWORD:'Synthetic-password-123', NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:55433', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'sb_publishable_synthetic_local_test', NEXT_TELEMETRY_DISABLED: '1' };
 const next = path.join(project, 'node_modules/next/dist/bin/next');
+// Test the guarded Preview drill against synthetic sessions, never hosted data.
+env.VERCEL_ENV = 'preview';
+env.BIRKA_MONITORING_DRILL_ENABLED = 'true';
 function userRecord(user) { return { id: user.id, aud: 'authenticated', role: 'authenticated', email: user.email, email_confirmed_at: '2026-01-01T00:00:00Z', app_metadata: { provider: 'email' }, user_metadata: { display_name: user.name || 'Администратор', contact_phone: '+79991234567' }, identities: [], created_at: '2026-01-01T00:00:00Z' }; }
 function issue(user) {
   const enc = x => Buffer.from(JSON.stringify(x)).toString('base64url');
