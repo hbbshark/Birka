@@ -11,13 +11,24 @@ Tailwind CSS 4.3.3, ESLint 10.16.0. Источник точных версий �
 Перед написанием кода Next.js прочитать соответствующее руководство
 в node_modules/next/dist/docs, если оно доступно.
 
-Из корня проекта: npm.cmd ci; npm.cmd run dev; npm.cmd run lint;
-npm.cmd run typecheck; npm.cmd run build; npm.cmd test.
-typecheck сначала вызывает next typegen: LayoutProps требует сгенерированных типов.
+Из корня проекта установите зависимости командой `npm.cmd ci`.
+Перед первым браузерным прогоном выполните `npx.cmd playwright install chromium`.
+Команды PowerShell соответствуют разделу `scripts` в [package.json](package.json).
+
+| Команда | Скрипт |
+| --- | --- |
+| `npm.cmd run dev` | `next dev` |
+| `npm.cmd run build` | `next build` |
+| `npm.cmd run start` | `next start` |
+| `npm.cmd run lint` | `eslint` |
+| `npm.cmd run typecheck` | `next typegen && tsc --noEmit` |
+| `npm.cmd test` | `node --test tests/*.test.mjs` |
+| `npm.cmd run test:e2e` | `playwright test` |
+
+Запускайте start после build. Для LayoutProps нужны типы, которые создаёт next typegen.
 Node-тесты tests/*.test.mjs проверяют actions и проверяющий код доступа на
 изолированных синтетических ответах, без живой базы. Они не подтверждают RLS.
-Постоянные браузерные e2e: npm.cmd run test:e2e; установка браузера —
-npx.cmd playwright install chromium. Они используют изолированную копию приложения
+Браузерные тесты используют изолированную копию приложения
 и синтетический HTTP-провайдер, без .env и живой базы. CI — .github/workflows/tests.yml.
 Эти тесты не подтверждают реальные политики RLS или состояние production.
 Подготовлен scripts/check-access.mjs: живой запуск делает человек после
@@ -73,6 +84,6 @@ npx.cmd playwright install chromium. Они используют изолиро�
   Проверка: diff стилей и компонентов.
 - Гость не должен читать или изменять чужие заявки: при подключении данных
   проверять сервер/RLS тестом двух пользователей, включая прямой запрос.
-  Пока это требование, а не реализованная защита.
+  Методика и границы проверки описаны в docs/security.md.
 - Не показывать успешную отправку реальной заявки без сохранения. В режиме
   демонстрационных данных явно обозначать демонстрацию, а не реальный заказ.
