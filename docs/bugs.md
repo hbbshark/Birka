@@ -2,7 +2,7 @@
 
 ## BUG-001 · Можно выбрать 0 услуг
 
-Статус: исправлено локально; ожидается подтверждение зелёного CI после push.
+Исправлено и включено в main через [PR №1](https://github.com/hbbshark/Birka/pull/1).
 Ветка: fix/kt4-bugfix. Исходная версия: 83673f662297c6a5719ca8547401a1ac2560e21c.
 
 ### Воспроизведение
@@ -42,4 +42,6 @@ GitHub подтвердил неуспешный запуск [Tests #3](https:/
 После исправления 10 декабря 2026: lint/typecheck — exit 0; Node — 40/40;
 тот же E2E без изменения теста — 2/2 (24,4 с, exit 0). Регрессионный сценарий
 прошёл границу количества и весь путь до завершения/отмены и архива гостя.
-Зелёный GitHub run нужно подтвердить после коммита и push исправления.
+[Tests #4](https://github.com/hbbshark/Birka/actions/runs/48549054092) прошёл на [исправлении d534af3](https://github.com/hbbshark/Birka/commit/d534af3d59cbb446c2c01bcf75c5868a4ae99e02).
+Повторная проверка в PR также прошла — [Tests #5](https://github.com/hbbshark/Birka/actions/runs/48550095114).
+Ветка вошла в main в [коммите 7242c13](https://github.com/hbbshark/Birka/commit/7242c1361f96b29c1a95c822b7aa7b2b744d789b).
