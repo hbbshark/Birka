@@ -16,6 +16,7 @@ const users = {
   staff: { id: '33333333-3333-4333-8333-333333333333', email: 'staff@example.invalid', role: 'staff' },
 };
 let rows = [], tokens = new Map(), failWrite = false, failRead = false, time = Date.now();
+const bookings = new Map();
 let oldSchema=false;
 const ts=require('typescript');const vm=require('node:vm');const definitions={};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(project,'lib/service-order.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:definitions});
@@ -51,7 +52,7 @@ const provider = http.createServer(async (req, res) => {
     }
     send(200, value, total);
   }
-  if(url.pathname==='/qa/reset'){rows=[];failWrite=false;failRead=false;return send(200,{ok:true});}
+  if(url.pathname==='/qa/reset'){bookings.clear();rows=[];failWrite=false;failRead=false;return send(200,{ok:true});}
   if(url.pathname==='/qa/new-schema'){oldSchema=false;return send(200,{ok:true});}
   if (url.pathname === '/qa/fail-write') { failWrite = true; return send(200, { ok: true }); }
   if (url.pathname === '/qa/fail-read') { failRead = true; return send(200, { ok: true }); }
@@ -61,7 +62,26 @@ const provider = http.createServer(async (req, res) => {
   if (url.pathname === '/auth/v1/logout') return send(204);
   if (url.pathname.includes('jwks')) return send(200, { keys: [] });
   if (!user) return send(401, { code: '42501', message: 'synthetic unauthenticated' });
-  if (url.pathname === '/rest/v1/profiles') return result([{ id: user.id, display_name: user.name || 'Администратор', email: user.email, role: user.role, room_number: user.room || '312' }]);
+  if (!bookings.has(user.id)) bookings.set(user.id, [
+    {id:user.id, code:'1001', state:'active', room_number:user.room, floor:3, city:'Санкт-Петербург', address:'Садовая, 67', dates:'12–16 октября 2026', guests:2, entered:false},
+    {id:crypto.randomUUID(), code:'1002', state:'hidden', room_number:'206', floor:2, city:'Москва', address:'Персиковая, 151', dates:'14–18 декабря 2026', guests:1, entered:false}
+  ]);
+  const list = bookings.get(user.id), active = list.find(b=>b.state==='active');
+  if (url.pathname === '/rest/v1/bookings') return result(list.filter(b=>b.state!=='hidden'));
+  if (url.pathname === '/rest/v1/rpc/change_stay') {
+    const stay = list.find(b => b.code === body.target);
+    if (!stay) return result(false);
+    if(body.operation==='add') stay.state='upcoming';
+    if(body.operation==='select') {active.state='upcoming'; stay.state='active';}
+    if(body.operation==='remove') stay.state='hidden';
+    if(body.operation==='enter') stay.entered=true;
+    return result(true);
+  }
+  if (url.pathname === '/rest/v1/inspections') {
+    if(body.booking_id !== active.id || body.answers.length!==7 || body.answers.some(v=>!v.rating) || body.answers[0].photos.length!==1) return send(400,{code:'23514'});
+    return send(201);
+  }
+  if (url.pathname === '/rest/v1/profiles') return result([{ id: user.id, display_name: user.name || 'Администратор', email: user.email, role: user.role, room_number: active.room_number || '312' }]);
   if(url.pathname==='/rest/v1/services'){if(oldSchema && url.searchParams.get('select')?.includes('pricing_mode'))return send(400,{code:'42703'});const slug=url.searchParams.get('slug')?.slice(3);return result(services.filter(s=>!slug||s.slug===slug).filter(s=>!url.searchParams.has('is_active')||s.is_active));}
   if (url.pathname === '/rest/v1/service_requests') {
     if(oldSchema && /pricing_pending|requested_time/.test(url.searchParams.get('select')||''))return send(400,{code:'42703'});
@@ -81,7 +101,7 @@ const provider = http.createServer(async (req, res) => {
     if (failWrite) { failWrite = false; return send(400, { code: '23514', message: 'raw database detail synthetic' }); }
     if (req.method === 'POST') {
       const service=services.find(s=>s.id===body.service_id);if(!service?.is_active)return send(400,{code:'23514'});
-      const row = { ...body, pricing_pending: service.pricing_mode==='on_request', requested_time: body.requested_time ? body.requested_time+':00' : null, id: crypto.randomUUID(), room_number: user.room || '312', guest: {display_name:user.name || 'Гость'}, unit_price: service.price, total_amount: service.price * body.quantity, status: 'pending', created_at: new Date(++time).toISOString(), updated_at: new Date(++time).toISOString(), service: { name: service.name, slug:service.slug } };
+      const row = { ...body, request_number:1042+rows.length, pricing_pending: service.pricing_mode==='on_request', requested_time: body.requested_time ? body.requested_time+':00' : null, id: crypto.randomUUID(), room_number: active.room_number || '312', guest: {display_name:user.name || 'Гость'}, unit_price: service.price, total_amount: service.price * body.quantity, status: 'pending', created_at: new Date(++time).toISOString(), updated_at: new Date(++time).toISOString(), service: { name: service.name, slug:service.slug } };
       rows.push(row); return result([row]);
     }
     selected = selected.filter(row => user.role === 'staff' || row.status === 'pending');

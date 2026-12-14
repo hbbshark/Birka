@@ -106,8 +106,27 @@ function form(values = {}) {
 }
 const ok = data => ({ data: data?.user_id ? { service: { slug: "pillow" }, requested_time: null, ...data } : data, error: null });
 
+test('nine units accepted for counted services, other services stay single', () => {
+  for (const [slug, service] of Object.entries(serviceConfig.serviceDefinitions)) {
+    const validate = n => serviceConfig.validateServiceDetails(slug, String(n), "Тест", service.initialTime ?? "");
+    assert.equal(validate(1), undefined);
+    assert.equal(Boolean(validate(9)), !service.quantityLabel);
+    assert.ok(validate(10));
+  }
+});
+
+test('retry with the same submission key returns the owner receipt without a second insert', async () => {
+  const token = 'a'.repeat(32);
+  const run = setup({ results: [ok({ id }), {data:null,error:{code:'23505'}}, ok({id})] });
+  const result = await run.actions.createServiceRequest({}, form({ submission_key:token, quantity:'9' }));
+  assert.equal(result.savedId, id);
+  assert.equal(run.calls.filter(c=>c[0]==='insert').length,1);
+  assert.ok(run.calls.some(c=>c[0]==='eq' && c[1]==='submission_key' && c[2]===token));
+  assert.ok(run.calls.some(c=>c[0]==='eq' && c[1]==='user_id' && c[2]===userId));
+});
+
 test('invalid quantity/comment cannot reach Auth or INSERT even bypassing HTML', async () => {
-  for (const values of [{ quantity: '0' }, { quantity: '7' }, { quantity: '1.5' }, { quantity: '1e0' }, { comment: 'x'.repeat(501) }]) {
+  for (const values of [{ quantity: '0' }, { quantity: '10' }, { quantity: '1.5' }, { quantity: '1e0' }, { comment: 'x'.repeat(501) }]) {
     const run = setup();
     assert.ok((await run.actions.createServiceRequest({}, form(values))).error);
     assert.equal(run.authCalls(), 0);
@@ -287,7 +306,7 @@ test('only staff can run admin actions; guests cannot access a row even by id', 
 });
 
 test('admin actions implement permitted transitions and mutate status only', async () => {
-  for (const [status, target] of [['pending','in_progress'],['in_progress','completed'],['in_progress','cancelled'],['paused','completed'],['paused','cancelled']]) {
+  for (const [status, target] of [['pending','in_progress'],['in_progress','paused'],['paused','in_progress'],['in_progress','completed'],['in_progress','cancelled'],['paused','completed'],['paused','cancelled']]) {
     const run = adminSetup({ status });
     assert.equal((await run.action({}, form({ status: target, user_id: 'injected', unit_price: '0', quantity: '6', comment: 'replace' }))).savedId, id);
     assert.deepEqual(JSON.parse(JSON.stringify(run.calls.find(call => call[0] === 'update')[1])), { status: target });
@@ -298,7 +317,7 @@ test('admin actions implement permitted transitions and mutate status only', asy
 });
 
 test('admin cannot reopen final requests, skip taking work or submit invalid identity/status', async () => {
-  for (const status of ['completed','cancelled','pending']) for (const target of ['pending','in_progress','completed','cancelled','made-up']) {
+  for (const status of ['completed','cancelled','pending']) for (const target of ['pending','in_progress','paused','completed','cancelled','made-up']) {
     if (status === 'pending' && target === 'in_progress') continue;
     const run = adminSetup({ status });
     assert.ok((await run.action({}, form({ status: target }))).error);

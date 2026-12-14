@@ -37,13 +37,26 @@ export async function createServiceRequest(_previous: RequestActionState, form: 
     }
     if (service.error) return { error: "Не удалось проверить доступность услуги. Попробуйте ещё раз." };
     if (!service.data) return { error: "Эта услуга сейчас недоступна. Попробуйте позже." };
-    const result = await supabase.from("service_requests").insert({
-      user_id: userId, service_id: service.data.id, quantity: Number(quantity), comment: comment.trim(),
+    const bookingId = String(form.get("booking_id") ?? "");
+    const serviceId = service.data.id;
+    const token = String(form.get("submission_key") ?? "");
+    const insert = (withToken: boolean) => supabase.from("service_requests").insert({
+      ...(validRequestId(bookingId) ? { booking_id: bookingId } : {}),
+      ...(withToken ? { submission_key: token } : {}),
+      user_id: userId, service_id: serviceId, quantity: Number(quantity), comment: comment.trim(),
       ...(requestedTime ? { requested_time: requestedTime } : {}),
     }).select(legacySchema ? "id,quantity,unit_price,total_amount" : "id,quantity,unit_price,total_amount,pricing_pending,requested_time").returns<Array<{ id: string; quantity: number; unit_price: number; total_amount: number; pricing_pending?: boolean; requested_time?: string | null }>>().single();
+    const keyed = /^[a-f0-9]{32}$/.test(token);
+    let result = await insert(keyed);
+    if (keyed && result.error?.code === "PGRST204") result = await insert(false);
+    if (keyed && result.error?.code === "23505") {
+      const existing = await supabase.from("service_requests").select("id")
+        .eq("user_id", userId).eq("service_id", service.data.id).eq("submission_key", token).maybeSingle();
+      if (existing.data) return { savedId: existing.data.id };
+    }
     if (result.error) return { error: requestError(result.error.code) };
     if (!result.data) return { error: "Не удалось подтвердить сохранение. Проверьте список заявок перед повторной отправкой." };
-    revalidatePath("/requests");
+    revalidatePath("/requests", "layout");
     revalidatePath("/");
     revalidatePath("/services/pillow");
     revalidatePath("/services/[slug]", "page");
@@ -92,7 +105,7 @@ export async function updateServiceRequest(_previous: RequestActionState, form: 
     const result = await supabase.from("service_requests").update(values).eq("id", row.id).eq("updated_at", row.version).select("id").maybeSingle();
     if (result.error) return { error: requestError(result.error.code) };
     if (!result.data) return { error: unavailable };
-    revalidatePath("/requests");
+    revalidatePath("/requests", "layout");
     revalidatePath("/");
     revalidatePath("/services/pillow");
     revalidatePath("/services/[slug]", "page");
@@ -115,7 +128,7 @@ export async function deleteServiceRequest(_previous: RequestActionState, form: 
     const result = await supabase.from("service_requests").delete().eq("id", row.id).eq("updated_at", row.version).select("id").maybeSingle();
     if (result.error) return { error: requestError(result.error.code) };
     if (!result.data) return { error: unavailable };
-    revalidatePath("/requests");
+    revalidatePath("/requests", "layout");
     revalidatePath("/");
     revalidatePath("/services/pillow");
     revalidatePath("/services/[slug]", "page");

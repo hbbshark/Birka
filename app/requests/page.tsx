@@ -26,12 +26,10 @@ async function Requests({ searchParams }: { searchParams: Search }) {
     context = await requestContext();
     if (context && !context.staff) {
       simulateRequestsReadFailure(monitor);
-      let query = context.supabase.from("service_requests").select(
-        "id,room_number,quantity,unit_price,total_amount,comment,status,created_at,updated_at,requested_time,pricing_pending,service:services(name,slug)",
+      const query = context.supabase.from("service_requests").select(
+        "*,service:services(name,slug)",
         { count: "exact" },
-      );
-      if (!context.staff) query = query.eq("user_id", context.userId);
-      query = query.in("status", archived ? ["completed", "cancelled"] : ["pending", "in_progress", "paused"]);
+      ).eq("user_id", context.userId).in("status", archived ? ["completed", "cancelled"] : ["pending", "in_progress", "paused"]);
       let result = await query.order("created_at", { ascending: false }).order("id", { ascending: false }).range((page - 1) * pageSize, page * pageSize - 1).returns<ServiceRequest[]>();
       if (result.error && ["42703", "PGRST204"].includes(result.error.code)) {
         let legacyQuery = context.supabase.from("service_requests").select("id,room_number,quantity,unit_price,total_amount,comment,status,created_at,updated_at,service:services(name,slug)", { count: "exact" });
@@ -59,17 +57,17 @@ async function Requests({ searchParams }: { searchParams: Search }) {
   if (!context) redirect("/login");
   return <>
     <RequestsRefresh />
-    <header className="catalog-header"><h1>{context.staff ? "Все заявки" : "Мои заявки"}</h1></header>
+    <header className="catalog-header"><h1>Мои заявки</h1></header>
     <nav className="status-tabs" aria-label="Разделы заявок">
       <Link href="/requests" aria-current={!archived ? "page" : undefined}>Активные</Link>
-      <Link href="/requests?tab=completed" aria-current={archived ? "page" : undefined}>Завершенные</Link>
+      <Link href="/requests?tab=completed" aria-current={archived ? "page" : undefined}>Завершённые</Link>
     </nav>
     {!rows.length ? <>
       <InfoCard title={page > 1 ? "На этой странице заявок нет" : archived ? "Здесь отображаются выполненные заявки" : "Здесь появятся ваши заявки"}>
         {page > 1 ? "Вернитесь к началу списка." : archived ? "После завершения предоставления услуги её статус сохранится здесь." : "Выберите услугу — после заказа её статус сохранится здесь."}
       </InfoCard>
-      {page > 1 && <Link href="/requests" className="secondary-action">К началу списка</Link>}
-    </> : <div className="request-list">{rows.map(request => <RequestCard key={request.id} request={request} staff={context.staff} />)}</div>}
+      {page > 1 && <Link href={href(1)} className="secondary-action">К началу списка</Link>}
+    </> : <div className="request-list">{rows.map(request => <RequestCard key={request.id} request={request} page={page} />)}</div>}
     <nav className="request-pagination" aria-label="Страницы заявок">
       {page > 1 && <Link href={href(page - 1)} className="secondary-action">Назад</Link>}
       {page * pageSize < total && <Link href={href(page + 1)} className="secondary-action">Далее</Link>}
@@ -80,7 +78,7 @@ async function Requests({ searchParams }: { searchParams: Search }) {
 
 export default function RequestsPage({ searchParams }: { searchParams: Search }) {
   return <>
-    <main className="catalog-page design-page">
+    <main className="catalog-page design-page guest-list">
       <Suspense fallback={<LoadingSpinner label="Загружаем заявки" />}><Requests searchParams={searchParams} /></Suspense>
     </main>
   </>;

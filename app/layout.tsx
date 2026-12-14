@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
+import "./stays.css";
+import "../components/requests/guest.css";
 
 const golos = localFont({
   src: "../public/birka/fonts/GolosText.ttf",

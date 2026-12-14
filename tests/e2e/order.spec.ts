@@ -32,12 +32,17 @@ test("AC-1–5: order persists, belongs to its guest, moves through work and arc
   await expect(page.getByRole("heading", { name: "Заявка отправлена", exact: true })).toBeVisible();
   await expect(page.locator(".success-quote-card")).toContainText("200");
   await page.getByRole("link", { name: "Посмотреть статус", exact: true }).tap();
-  await expect(page).toHaveURL(/\/requests$/);
+  await expect(page).toHaveURL(/\/requests\/[a-f0-9-]+$/);
   await page.reload();
-  await expect(page.locator(".request-card")).toHaveCount(1);
-  await expect(page.locator(".request-card")).toContainText("200");
+  await expect(page.locator(".request-details")).toContainText("200");
+  await expect(page.locator(".guest-request-head img")).toBeVisible();
+  await page.locator(".guest-request-head img").evaluate(img => (img as HTMLImageElement).decode());
+  await page.screenshot({path:test.info().outputPath("details.png")});
   await expect(page.locator(".request-status")).toHaveText("В обработке");
-  await page.locator(".request-disclosure > summary").tap();
+  await page.getByLabel("Назад").tap();
+  await expect(page.locator(".request-card")).toContainText("2 шт.");
+  await page.screenshot({path:test.info().outputPath("list.png")});
+  await page.locator(".request-open").tap();
   await expect(page.locator(".request-comment")).toHaveText("Оставьте у двери");
 
   const otherContext = await browser.newContext({ ...test.info().project.use });
@@ -46,27 +51,36 @@ test("AC-1–5: order persists, belongs to its guest, moves through work and arc
     const other = await otherContext.newPage();
     await login(other, "guest-b"); await other.goto("/requests");
     await expect(other.locator(".request-card")).toHaveCount(0);
+    await other.goto(page.url());
+    await expect(other.locator(".request-details")).toHaveCount(0);
+    await expect(other.getByText("Оставьте у двери")).toHaveCount(0);
     const staff = await staffContext.newPage(); await login(staff, "staff");
-    await expect(staff.locator(".admin-request-card")).toHaveCount(1);
+    await expect(staff.locator(".intake-card")).toHaveCount(1);
     await staff.getByRole("button", { name: "Взять в работу", exact: true }).tap();
     await expect(staff.locator(".admin-request-card")).toHaveCount(0);
-    await staff.getByRole("link", { name: "В работе", exact: true }).tap();
+    await staff.getByRole("link", { name: "К заявкам", exact: true }).tap();
     await expect(staff.locator(".admin-request-card")).toHaveCount(1);
     await page.reload(); await expect(page.locator(".request-status")).toHaveText("В работе");
+    await expect(page.getByText("Изменить детали")).toHaveCount(0);
+    await staff.getByRole("button",{name:"Приостановить"}).tap();
+    await expect(staff.getByText("Приостановлено")).toBeVisible();
+    await page.reload(); await expect(page.locator(".request-status")).toHaveText("Приостановлено");
+    await staff.getByRole("button",{name:"Возобновить"}).tap();
+    await expect(staff.getByText("В процессе")).toBeVisible();
     await staff.getByRole("button", { name: "Выполнено", exact: true }).tap();
     await expect(staff.locator(".admin-request-card")).toHaveCount(0);
-    await page.reload(); await expect(page.locator(".request-card")).toHaveCount(0);
-    await page.getByRole("link", { name: "Завершенные", exact: true }).tap();
+    await page.goto("/requests"); await expect(page.locator(".request-card")).toHaveCount(0);
+    await page.getByRole("link", { name: "Завершённые", exact: true }).tap();
     await expect(page).toHaveURL(/\/requests\?tab=completed$/);
     await page.reload(); await expect(page.locator(".request-status")).toHaveText("Исполнено");
-    await expect(page.locator(".request-card")).toContainText("200");
+    await page.locator(".request-open").tap(); await expect(page.locator(".request-details")).toContainText("200");
 
     await page.goto("/services/pillow");
     await page.getByRole("button", { name: "Отправить заявку", exact: true }).tap();
     await expect(page.getByRole("heading", { name: "Заявка отправлена", exact: true })).toBeVisible();
     await staff.goto("/admin");
     await staff.getByRole("button", { name: "Взять в работу", exact: true }).tap();
-    await staff.getByRole("link", { name: "В работе", exact: true }).tap();
+    await staff.getByRole("link", { name: "К заявкам", exact: true }).tap();
     await staff.getByRole("button", { name: "Отменить", exact: true }).tap();
     await expect(staff.locator(".admin-request-card")).toHaveCount(0);
     await page.goto("/requests?tab=completed");
@@ -76,18 +90,141 @@ test("AC-1–5: order persists, belongs to its guest, moves through work and arc
   } finally { await otherContext.close(); await staffContext.close(); }
 });
 
-test("AC-8: increment stops at six and becomes available again at five", async ({ page }) => {
+test("edit replaces one persisted amount, delete keeps other orders", async ({ page }) => {
+  await login(page, "guest");
+  for (let i = 0; i < 2; i++) {
+    await page.goto("/services/pillow");
+    await page.getByRole("button", { name: "Отправить заявку" }).tap();
+    await page.getByText("Посмотреть статус").tap();
+    await expect(page.locator(".request-comment")).toHaveText("Без комментария");
+  }
+  const url = page.url();
+  await page.getByText("Изменить детали").tap();
+  await page.getByLabel("Увеличить количество").tap();
+  await page.getByText("Сохранить изменения").tap();
+  await expect(page.locator(".request-details")).toContainText("200");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.reload();
+  await page.getByText("Изменить детали").tap();
+  await expect(page.locator(".quantity-value")).toHaveText("2");
+  await page.getByText("Сохранить изменения").tap();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.locator(".stay-total")).toContainText("300");
+  await page.goto(url);
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByText("Удалить заявку").tap();
+  await expect(page.locator(".request-card")).toHaveCount(1);
+  await page.goto("/");
+  await expect(page.locator(".stay-total")).toContainText("100");
+});
+
+test("bookings, room entry and all seven inspection steps", async ({page}) => {
+  await login(page,"guest");
+  await page.getByText("Мои бронирования").tap();
+  await page.getByLabel("Добавить бронирование").tap();
+  await page.getByLabel("Номер бронирования").fill("1002");
+  await page.getByText("Найти бронирование").tap();
+  await page.getByLabel("Управление бронированием Москва").tap();
+  await page.getByText("Сделать активным").tap();
+  await expect(page.locator(".room-number")).toHaveText("206");
+  await page.getByText("Открыть дверь").tap();
+  await page.getByText("Показать вход в номер").tap();
+  await page.getByText("Осмотреть номер").tap();
+  await expect(page.locator(".moods img")).toHaveCount(3);
+  await page.locator(".moods img").evaluateAll(nodes => Promise.all(nodes.map(img => (img as HTMLImageElement).decode())));
+  await page.screenshot({path:test.info().outputPath("inspection.png")});
+  await expect(page.getByText("Дальше")).toBeDisabled();
+  await page.getByLabel("Отлично").tap();
+  await page.locator('input[type=file]').first().setInputFiles(["public/birka/brand-icon.png","public/birka/brand-icon.png"]);
+  await page.getByLabel("Удалить фото 2").tap();
+  for(let i=1;i<=6;i++){
+    await page.getByText("Дальше").tap();
+    await expect(page.locator(".inspect-step b")).toHaveText("0"+(i+1));
+    await page.getByLabel("Нормально").tap();
+  }
+  await page.getByText("Завершить осмотр").tap();
+  await page.getByText("К отдыху").tap();
+  await page.getByText("Открыть дверь").tap();
+  await page.getByText("Показать вход в номер").tap();
+  await expect(page.getByText("К услугам отеля")).toBeVisible();
+  await page.goto("/bookings");
+  await page.getByLabel("Управление бронированием Санкт-Петербург").tap();
+  page.once("dialog", dialog => dialog.accept());
+  await page.getByRole("button",{name:"Удалить бронирование"}).tap();
+  await expect(page.locator(".booking-row")).toHaveCount(1);
+});
+
+test("all eleven orders open their own detail page and edit the same row", async ({page}) => {
+  test.setTimeout(120000);
+  await login(page,"guest");
+  const services = ["cleaning","linen","towels","toiletries","blanket","pillow","wifi","breakfast","minibar","early","late"];
+  for (const slug of services) {
+    await page.goto("/services");
+    await page.locator(`a[href="/services/${slug}"]`).tap();
+    await page.locator(".service-form textarea").fill("Тест " + slug);
+    await page.getByText("Отправить заявку",{exact:true}).tap();
+    await page.getByText("Посмотреть статус").tap();
+    await expect(page.locator(".request-comment")).toHaveText("Тест " + slug);
+    await expect(page.locator(".guest-request-head img")).toHaveAttribute("src",new RegExp(slug+"[.]png"));
+    await expect(page.locator(".request-details")).toContainText("Время уточняется");
+    const id = page.url();
+    await page.getByText("Изменить детали").tap();
+    await expect(page.locator(".service-form textarea")).toHaveValue("Тест " + slug);
+    await page.locator(".service-form textarea").fill("Изменено " + slug);
+    await page.getByText("Сохранить изменения").tap();
+    await expect(page.locator(".request-comment")).toHaveText("Изменено " + slug);
+    await expect(page).toHaveURL(id);
+  }
+  await page.goto("/requests");
+  await expect(page.locator(".request-card")).toHaveCount(11);
+});
+
+test("admin stack accepts one card per swipe and archives finished orders", async ({browser,page}) => {
+  await login(page,"guest");
+  for (const slug of ["blanket","towels","pillow"]) {
+    await page.goto("/services/"+slug);
+    await page.getByText("Отправить заявку",{exact:true}).tap();
+    await expect(page.getByText("Заявка отправлена")).toBeVisible();
+  }
+  const context = await browser.newContext({...test.info().project.use,viewport:{width:393,height:852},deviceScaleFactor:1});
+  try {
+    const staff=await context.newPage();
+    await login(staff,"staff");
+    await expect(staff.locator(".intake-card")).toHaveCount(3);
+    await staff.screenshot({path:test.info().outputPath("stack.png")});
+    for(let i=1;i<=3;i++){
+      await expect(staff.locator(".depth-0")).toContainText(i+" из 3");
+      const box = (await staff.locator(".intake-accept").boundingBox())!;
+      await staff.mouse.move(70,box.y+55);
+      await staff.mouse.down();
+      await staff.mouse.move(240,box.y+55,{steps:10});
+      await staff.mouse.up();
+    }
+    await expect(staff.getByText("Отлично!")).toBeVisible();
+    await staff.getByText("К заявкам").tap();
+    await expect(staff.locator(".admin-request-card")).toHaveCount(3);
+    await staff.screenshot({path:test.info().outputPath("active.png")});
+    await staff.getByRole("button",{name:"Выполнено"}).first().tap();
+    await expect(staff.locator(".admin-request-card")).toHaveCount(2);
+    await staff.getByText("Завершённые").tap();
+    await expect(staff.getByText("Исполнено")).toBeVisible();
+    await expect(staff.locator(".admin-request-card form")).toHaveCount(0);
+  } finally {await context.close();}
+});
+
+test("AC-8: increment stops at nine and becomes available again at eight", async ({ page }) => {
   await login(page, "guest");
   await page.goto("/services/pillow");
   const quantity = page.getByRole("status", { name: "Выбранное количество", exact: true });
   const increment = page.getByRole("button", { name: "Увеличить количество", exact: true });
-  for (let next = 2; next <= 6; next++) {
+  for (let next = 2; next <= 9; next++) {
     await increment.tap();
     await expect(quantity).toHaveText(String(next));
   }
   await expect(increment).toBeDisabled();
   await page.getByRole("button", { name: "Уменьшить количество", exact: true }).tap();
-  await expect(quantity).toHaveText("5");
+  await expect(quantity).toHaveText("8");
   await expect(increment).toBeEnabled();
 });
 

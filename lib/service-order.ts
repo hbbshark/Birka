@@ -25,7 +25,7 @@ export function getServiceDefinition(slug: string): ServiceDefinition | undefine
 export function validateServiceDetails(slug: string, quantity: string, comment: string, time: string) {
   const service = getServiceDefinition(slug);
   if (!service) return "Выберите услугу из каталога.";
-  if (!/^[1-6]$/.test(quantity) || (!service.quantityLabel && quantity !== "1")) return "Проверьте количество для выбранной услуги.";
+  if (!/^[1-9]$/.test(quantity) || (!service.quantityLabel && quantity !== "1")) return "Проверьте количество для выбранной услуги.";
   if (Array.from(comment).length > 500) return "Комментарий должен быть не длиннее 500 символов.";
   if (service.requiredComment && !comment.trim()) return `Заполните поле «${service.commentLabel}».`;
   if (service.timeLabel) {

@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { transport } from "@/lib/supabase/transport";
 import { NextResponse, userAgent, type NextRequest } from "next/server";
 import { shouldShowDesktopPreview } from "@/lib/desktop-preview";
 
@@ -30,6 +31,7 @@ export async function proxy(request: NextRequest) {
   if (!url || !key) return protectedPage ? login() : response;
 
   const supabase = createServerClient(url, key, {
+    ...transport,
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(cookiesToSet, headers) {

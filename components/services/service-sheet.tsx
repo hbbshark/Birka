@@ -26,10 +26,11 @@ function syncBrowserSurface() {
   document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach(meta => { if (meta.content !== color) meta.content = color; });
 }
 
-export function ServiceSheet({ title, children }: { title: string; children: ReactNode }) {
+export function ServiceSheet({ title, children, onClose }: { title: string; children: ReactNode; onClose?: () => void }) {
   const dialogRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const { close } = useSheetNavigation();
+  const navigation = useSheetNavigation();
+  const close = onClose ?? navigation.close;
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;

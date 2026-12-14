@@ -1,24 +1,26 @@
-import Link from "next/link";
+import type { Stay } from "@/lib/stays";
 import { HomeIcon } from "./home-icon";
 import { money } from "@/lib/requests";
 
-export function StayCard({ total, hasPendingPrices = false }: { total?: number; hasPendingPrices?: boolean }) {
+export function StayCard({ stay, total, hasPendingPrices = false }: { stay?: Stay; total?: number; hasPendingPrices?: boolean }) {
   return (
     <section className={`stay-card${total !== undefined ? " stay-card-with-total" : ""}`} aria-labelledby="stay-title">
       <div className="stay-card-content">
       <h2 id="stay-title" className="stay-label">Ваш номер</h2>
       <div className="room-row">
-        <p className="room-number">312</p>
-        <span className="floor-tag">3 этаж</span>
+        <p className="room-number">{stay?.room_number ?? "312"}</p>
+        <span className="floor-tag">{stay?.floor ?? 3} этаж</span>
       </div>
       <div className="stay-details">
-        <p className="stay-dates">12–16 октября · 2 гостя</p>
-        <p className="stay-address">Санкт-Петербург · Садовая, 67</p>
+        <p className="stay-dates">{stay?.dates.replace(/ \d{4}$/, "") ?? "12–16 октября"} · {stay?.guests ?? 2} {stay?.guests === 1 ? "гость" : (stay?.guests ?? 2) < 5 ? "гостя" : "гостей"}</p>
+        <p className="stay-address">{stay?.city ?? "Санкт-Петербург"} · {stay?.address ?? "Садовая, 67"}</p>
       </div>
-      <Link className="door-link" href="/door" prefetch={false}>
+      {/* Each entry must fetch current booking state, never restore a cached inspection. */}
+      {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+      <a className="door-link" href="/door">
         <HomeIcon name="lock" />
         <span>Открыть дверь</span>
-      </Link>
+      </a>
       </div>
       {total !== undefined && <div className="stay-total">
         <div><h3>К оплате при выезде</h3><p>{hasPendingPrices ? "Часть стоимости уточняется" : "За заказанные услуги"}</p></div>

@@ -1,5 +1,6 @@
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import Link from "next/link";
+import { currentStay, type Stay } from "@/lib/stays";
 import { Suspense } from "react";
 import { HomeState } from "@/components/services/home-state";
 import { BottomNavigation } from "@/components/home/bottom-navigation";
@@ -12,38 +13,43 @@ import { getServiceDefinition } from "@/lib/service-order";
 import { InfoCard } from "@/components/ui/info-card";
 import { RequestsRefresh } from "@/components/requests/requests-refresh";
 
-type HomeOrderRow = { status: string; total_amount: number; pricing_pending?: boolean; service: { slug?: string } | null };
+type HomeOrderRow = { booking_id?: string | null; id: string; status: string; total_amount: number; pricing_pending?: boolean; service: { slug?: string } | null };
 
 async function HomeContent() {
   let context;
+  let stay: Stay | null | undefined;
   let totalCents = 0;
   let hasOrders = false;
   let hasPendingPrices = false;
+  let activeId: string | undefined;
   let activeSlug: string | undefined;
   let activeStatus: string | undefined;
   try {
     context = await requestContext();
     if (context && !context.staff) {
+      stay = await currentStay(context.supabase, context.userId);
       // Explicit owner filter also prevents staff from seeing other guests' totals here.
       // Read all pages rather than silently truncating the receipt at the API row limit.
       for (let offset = 0; ; offset += 500) {
         let result = await context.supabase.from("service_requests")
-          .select("status,total_amount,pricing_pending,service:services(slug)").eq("user_id", context.userId).neq("status", "cancelled")
+          .select(stay ? "id,booking_id,status,total_amount,pricing_pending,service:services(slug)" : "id,status,total_amount,pricing_pending,service:services(slug)").eq("user_id", context.userId).neq("status", "cancelled")
           .order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + 499).returns<HomeOrderRow[]>();
         // Keep the current app usable until the reviewed migration is applied by its owner.
         if (result.error && ["42703", "PGRST204"].includes(result.error.code)) {
-          result = await context.supabase.from("service_requests").select("status,total_amount,service:services(slug)")
+          result = await context.supabase.from("service_requests").select("id,status,total_amount,service:services(slug)")
             .eq("user_id", context.userId).neq("status", "cancelled")
             .order("created_at", { ascending: false }).order("id", { ascending: false }).range(offset, offset + 499).returns<HomeOrderRow[]>();
         }
         if (result.error || !result.data) throw new Error("Requests unavailable");
         for (const row of result.data) {
+          if (stay === null || (stay && (row.booking_id ? row.booking_id !== stay.id : stay.code !== "1001"))) continue;
           const amount = Number(row.total_amount);
           if (!Number.isFinite(amount) || amount < 0) throw new Error("Invalid amount");
           hasOrders = true;
           if (row.pricing_pending) hasPendingPrices = true;
           else totalCents += Math.round(amount * 100);
           if (!activeStatus && ["pending", "in_progress", "paused"].includes(row.status)) {
+            activeId = row.id;
             activeStatus = row.status;
             const service = row.service as unknown as { slug?: string } | null;
             activeSlug = service?.slug;
@@ -63,9 +69,9 @@ async function HomeContent() {
   return <HomeState>
       <RequestsRefresh />
       <main className={`home-page${hasOrders ? " home-with-orders" : ""}`}>
-        {activeStatus && <Link className="booking-link order-progress" href="/requests"><span>{statusText}</span><HomeIcon name="chevron-right" /></Link>}
+        {activeStatus && <Link className="booking-link order-progress" href={activeId ? `/requests/${activeId}` : "/requests"}><span>{statusText}</span><HomeIcon name="chevron-right" /></Link>}
         <h1 className="welcome">Добро пожаловать,<br />{context.displayName}</h1>
-        <StayCard total={hasOrders ? totalCents / 100 : undefined} hasPendingPrices={hasPendingPrices} />
+        {stay === null ? <Link href="/bookings?view=add" className="primary-action">Добавить бронирование</Link> : <StayCard stay={stay} total={hasOrders ? totalCents / 100 : undefined} hasPendingPrices={hasPendingPrices} />}
         <Link className="booking-link" href="/bookings" prefetch={false}>
           <HomeIcon name="switch-booking" /><span>Мои бронирования</span>
         </Link>

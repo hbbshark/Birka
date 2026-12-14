@@ -1,0 +1,39 @@
+.guest-list .status-tabs, .booking-list .status-tabs {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; width: min(260px,100%);
+  padding: 3px; border-radius: 16px; box-shadow: var(--shadow-nav);
+}
+.guest-list .status-tabs a, .booking-list .status-tabs a {
+  justify-content: center; min-height: 34px; padding: 0; border-radius: 12px; font-size: 14px;
+}
+.status-tabs a:not([aria-current]) { background: transparent; }
+.request-list { margin-top: 6px; }
+.request-card, .request-details, .guest-comment {
+  border: none; border-radius: var(--radius-card); background: var(--color-surface);
+  font-size: 14px; line-height: 17px; padding: 16px;
+}
+.request-card { padding-bottom: 4px; }
+.guest-request-head { display:flex; gap:16px; align-items:center; min-height:78px; }
+.guest-request-head img { width:72px; height:72px; object-fit:cover; flex:none; }
+.guest-request-head h2 { margin-top:10px; font-size:18px; font-weight:500; line-height:1.15; }
+.request-card .guest-request-head { gap:12px; min-height:76px; }
+.request-card h2 { font-size:16px; font-weight:600; margin-top:8px; line-height:1; }
+.guest-request-head p { margin-top:4px; color:var(--color-text-muted); }
+.guest-request-head .request-status-pending { background:var(--color-primary); color:white; }
+.guest-request-head .request-status-in_progress { background:#60ace8; color:white; }
+.request-open { display:flex; align-items:center; justify-content:space-between; margin-top:12px; border-top:1px solid var(--color-line); min-height:49px; }
+.guest-detail { display:flex; flex-direction:column; gap:16px; min-height:100dvh; padding-bottom:max(40px,env(safe-area-inset-bottom)); }
+.back-header h1 { padding-inline:66px; }
+.back-header > a, .booking-add {
+  position:absolute; left:20px; top:calc(var(--catalog-title-top) - 11px); border-radius:50%;
+  display:grid; place-items:center; width:40px; height:40px; box-shadow:var(--shadow-nav);
+}
+.back-header .icon-slot { transform:rotate(180deg); }
+.request-details { display:grid; gap:15px; }
+.request-details > div { display:flex; justify-content:space-between; gap:12px; }
+.request-details > div:nth-child(3) { border-top:1px solid var(--color-line); padding-top:14px; }
+.request-details dd { font-weight:700; text-align:right; }
+.payment-note { margin-top:-14px; color:var(--color-text-muted); }
+.guest-comment h2 { font-weight:600; margin-bottom:9px; }
+.guest-actions { margin-top:auto; display:grid; gap:12px; }
+.quiet-action { background:var(--color-surface); color:var(--color-ink); }
+.guest-actions form { margin:0; }

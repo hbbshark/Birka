@@ -88,7 +88,7 @@ export async function runAccessProbe({ url, key, actors, request = fetch }) {
     requirePass(record('USER_A не удаляет USER_B; строка B сохранна', 'DELETE', '/service_requests?id=eq.<TEST_B> (Prefer:return=representation)', '—', response,
       empty(response) && await unchanged('USER_B', bId, ownB), '200, [], строка B существует без изменений'));
 
-    for (const quantity of [0, 7]) {
+    for (const quantity of [0, 10]) {
       response = await insert('USER_A', { quantity });
       record(`CHECK: quantity=${quantity}`, 'POST', '/service_requests', `{user_id:<A>,service_id:<PILLOW>,quantity:${quantity},comment:<TEST>}`, response,
         response.status === 400 && response.data?.code === '23514', '400, CHECK 23514');

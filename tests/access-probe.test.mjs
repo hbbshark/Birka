@@ -33,7 +33,7 @@ function provider({ leakRead = false, leakPatch = false, breakWrite = false, wro
     if (options.method === 'GET') return send(200, selected.filter(row => leakRead || owned(row)));
     if (options.method === 'POST') {
       if (breakWrite && body.quantity === 1) throw new Error('synthetic network failure');
-      if (body.quantity < 1 || body.quantity > 6) return send(400, { code: '23514' });
+      if (body.quantity < 1 || body.quantity > 9) return send(400, { code: '23514' });
       const row = { ...body, id: randomUUID(), status: 'pending', unit_price: 100, room_number: '312', total_amount: 100 * body.quantity, updated_at: new Date(++time).toISOString() };
       rows.set(row.id, row); return send(201, [row]);
     }

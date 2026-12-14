@@ -1,4 +1,5 @@
 import "server-only";
+import { transport } from "./transport";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
@@ -13,6 +14,7 @@ export async function createClient() {
   if (!url || !key) throw new Error("Supabase configuration is missing");
 
   return createServerClient(url, key, {
+    ...transport,
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(cookiesToSet) {
