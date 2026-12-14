@@ -3,6 +3,9 @@
 ## BUG-001 · Можно выбрать 0 услуг
 
 Исправлено и включено в main через [PR №1](https://github.com/hbbshark/Birka/pull/1).
+
+**Проверки GitHub Actions** · [RED до исправления](https://github.com/hbbshark/Birka/actions/runs/48546774623) → [GREEN после исправления](https://github.com/hbbshark/Birka/actions/runs/48549054092) → [GREEN в PR](https://github.com/hbbshark/Birka/actions/runs/48550095114).
+
 Ветка: fix/kt4-bugfix. Исходная версия: 83673f662297c6a5719ca8547401a1ac2560e21c.
 
 ### Воспроизведение

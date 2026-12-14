@@ -15,16 +15,18 @@ test.beforeEach(async ({ request }) => {
 test("AC-1–5: order persists, belongs to its guest, moves through work and archive", async ({ browser, page }) => {
   await login(page, "guest");
   await page.goto("/services/pillow");
-  // BUG-001: returning to the minimum must disable decrement before placing an order.
+  // BUG-001: check both the initial minimum and the return to it.
   const quantity = page.getByRole("status", { name: "Выбранное количество", exact: true });
   const decrement = page.getByRole("button", { name: "Уменьшить количество", exact: true });
+  const increment = page.getByRole("button", { name: "Увеличить количество", exact: true });
   await expect(quantity).toHaveText("1");
-  await page.getByRole("button", { name: "Увеличить количество" }).tap();
+  await expect(decrement).toBeDisabled();
+  await increment.tap();
   await expect(quantity).toHaveText("2");
   await decrement.tap();
   await expect(quantity).toHaveText("1");
   await expect(decrement).toBeDisabled();
-  await page.getByRole("button", { name: "Увеличить количество" }).tap();
+  await increment.tap();
   await page.getByLabel("Комментарий", { exact: true }).fill("Оставьте у двери");
   await page.getByRole("button", { name: "Отправить заявку", exact: true }).tap();
   await expect(page.getByRole("heading", { name: "Заявка отправлена", exact: true })).toBeVisible();
@@ -72,6 +74,21 @@ test("AC-1–5: order persists, belongs to its guest, moves through work and arc
     await expect(page.locator(".request-status").filter({ hasText: "Отменен" })).toHaveCount(1);
     await page.goto("/"); await expect(page.locator(".stay-total")).toContainText("200");
   } finally { await otherContext.close(); await staffContext.close(); }
+});
+
+test("AC-8: increment stops at six and becomes available again at five", async ({ page }) => {
+  await login(page, "guest");
+  await page.goto("/services/pillow");
+  const quantity = page.getByRole("status", { name: "Выбранное количество", exact: true });
+  const increment = page.getByRole("button", { name: "Увеличить количество", exact: true });
+  for (let next = 2; next <= 6; next++) {
+    await increment.tap();
+    await expect(quantity).toHaveText(String(next));
+  }
+  await expect(increment).toBeDisabled();
+  await page.getByRole("button", { name: "Уменьшить количество", exact: true }).tap();
+  await expect(quantity).toHaveText("5");
+  await expect(increment).toBeEnabled();
 });
 
 test("AC-6: rejected save never shows success or creates a visible order", async ({ page, request }) => {
