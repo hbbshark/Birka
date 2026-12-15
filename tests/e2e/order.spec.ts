@@ -12,6 +12,27 @@ test.beforeEach(async ({ request }) => {
   await request.get("http://127.0.0.1:55433/qa/reset");
 });
 
+test("first stay survives manual 404 and activates once",async({page,request})=>{
+  await request.get("http://127.0.0.1:55433/qa/first-stay");
+  await page.setViewportSize({width:393,height:852});
+  await login(page,"guest");
+  await expect(page.locator(".found-stay")).toContainText("684219");
+  await expect(page.locator(".found-stay")).toBeVisible();
+  await page.evaluate(()=>document.documentElement.dataset.preview="iphone");
+  await page.screenshot({path:test.info().outputPath("found.png")});
+  await page.getByText("Добавить вручную").tap();
+  await expect(page.getByText("404",{exact:true})).toBeVisible();
+  await page.goBack();
+  await expect(page.locator(".found-stay")).toContainText("684219");
+  await expect(page.locator(".found-stay")).toBeVisible();
+  await page.getByRole("button",{name:"Продолжить"}).tap();
+  await expect(page.locator(".home-page .room-number")).toBeVisible();
+  await expect(page.locator(".stay-card")).toHaveCSS("background-color","rgb(255, 116, 46)");
+  await page.reload();
+  await expect(page.locator(".home-page .room-number")).toHaveText("312");
+  await expect(page.locator(".first-stay")).toHaveCount(0);
+});
+
 test("chat starts empty, staff opens a request and receives the guest reply",async({page,browser})=>{
   await login(page,"guest");
   await page.goto("/services/pillow");

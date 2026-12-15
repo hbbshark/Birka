@@ -54,6 +54,7 @@ const provider = http.createServer(async (req, res) => {
     send(200, value, total);
   }
   if(url.pathname==='/qa/reset'){chat.length=0;bookings.clear();rows=[];failWrite=false;failRead=false;return send(200,{ok:true});}
+  if(url.pathname==='/qa/first-stay'){bookings.set(users.guest.id,[]);return send(200,{ok:true});}
   if(url.pathname==='/qa/new-schema'){oldSchema=false;return send(200,{ok:true});}
   if (url.pathname === '/qa/fail-write') { failWrite = true; return send(200, { ok: true }); }
   if (url.pathname === '/qa/fail-read') { failRead = true; return send(200, { ok: true }); }
@@ -80,11 +81,15 @@ const provider = http.createServer(async (req, res) => {
     return result(matching);
   }
   if (url.pathname === '/rest/v1/bookings') return result(list.filter(b=>b.state!=='hidden'));
+  if (url.pathname === '/rest/v1/rpc/prepare_first_stay') {
+    if(!list.length) list.push({id:crypto.randomUUID(),code:'684219',state:'upcoming',welcome_pending:true,room_number:'312',floor:3,city:'Санкт-Петербург',address:'Садовая, 67',dates:'12–16 октября 2026',guests:2,entered:false});
+    return result('ready');
+  }
   if (url.pathname === '/rest/v1/rpc/change_stay') {
     const stay = list.find(b => b.code === body.target);
     if (!stay) return result(false);
     if(body.operation==='add') stay.state='upcoming';
-    if(body.operation==='select') {active.state='upcoming'; stay.state='active';}
+    if(body.operation==='select') {if(active)active.state='upcoming'; stay.state='active';stay.welcome_pending=false;}
     if(body.operation==='remove') stay.state='hidden';
     if(body.operation==='enter') stay.entered=true;
     return result(true);
@@ -93,7 +98,7 @@ const provider = http.createServer(async (req, res) => {
     if(body.booking_id !== active.id || body.answers.length!==7 || body.answers.some(v=>!v.rating) || body.answers[0].photos.length!==1) return send(400,{code:'23514'});
     return send(201);
   }
-  if (url.pathname === '/rest/v1/profiles') return result([{ id: user.id, display_name: user.name || 'Администратор', email: user.email, role: user.role, room_number: active.room_number || '312' }]);
+  if (url.pathname === '/rest/v1/profiles') return result([{ id: user.id, display_name: user.name || 'Администратор', email: user.email, role: user.role, room_number: active?.room_number || user.room || '312' }]);
   if(url.pathname==='/rest/v1/services'){if(oldSchema && url.searchParams.get('select')?.includes('pricing_mode'))return send(400,{code:'42703'});const slug=url.searchParams.get('slug')?.slice(3);return result(services.filter(s=>!slug||s.slug===slug).filter(s=>!url.searchParams.has('is_active')||s.is_active));}
   if (url.pathname === '/rest/v1/service_requests') {
     if(oldSchema && /pricing_pending|requested_time/.test(url.searchParams.get('select')||''))return send(400,{code:'42703'});

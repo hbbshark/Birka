@@ -1,0 +1,34 @@
+.first-stay {
+  display:flex;
+  flex-direction:column;
+  min-height:100dvh;
+  max-width:var(--page-width);
+  margin:auto;
+  padding:calc(var(--page-top) + 22px) var(--space-page) max(40px,env(safe-area-inset-bottom));
+  background:linear-gradient(var(--color-primary),var(--color-soft) 63svh,var(--color-canvas) 83.33svh);
+}
+.first-stay h1,.first-stay > p {
+  text-align:center;
+  color:var(--color-on-primary);
+}
+.first-stay h1 { font-size:clamp(30px,10.18vw,40px); line-height:.9; font-weight:700; }
+.first-stay > p { font-size:clamp(14px,4.07vw,16px); line-height:1; font-weight:600; margin-top:21px; }
+.found-stay { margin-block:clamp(24px,4.7svh,40px) 32px; }
+.found-stay .stay-card {
+  transform:rotate(-1.6deg);
+  background:var(--color-canvas);
+  box-shadow:0 8px 20px #24211f0f;
+  color:var(--color-primary);
+}
+.found-stay .floor-tag { color:inherit; }
+.first-stay.leaving { position:fixed; inset-inline:0; pointer-events:none; z-index:1; }
+.first-stay.leaving .found-stay { visibility:hidden; }
+.first-stay.leaving + div .stay-card { position:relative; z-index:2; }
+.first-stay.leaving + div { pointer-events:none; }
+.first-actions { margin-top:auto; display:grid; gap:12px; }
+.first-actions .booking-link { justify-content:center; }
+.first-actions [role=alert] { color:var(--color-danger); }
+@media (max-height:680px) {
+  .first-stay { padding-top:var(--page-top); padding-bottom:max(20px,env(safe-area-inset-bottom)); }
+  .first-stay h1 { font-size:32px; }
+}
