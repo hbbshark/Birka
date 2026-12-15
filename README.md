@@ -52,6 +52,7 @@ if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 | Обязательные для входа и работы с базой | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` |
 | Быстрый вход при локальной разработке | `BIRKA_TEST_LOGIN_ENABLED` |
 | Быстрый вход на разрешённых доменах Vercel | `BIRKA_DEMO_LOGIN_ENABLED`, `BIRKA_DEMO_LOGIN_HOSTS` |
+| Публичный телефон отеля в чате (необязательно) | `BIRKA_SUPPORT_PHONE` |
 | Гость А для быстрого входа | `BIRKA_TEST_GUEST_A_EMAIL`, `BIRKA_TEST_GUEST_A_PASSWORD` |
 | Гость Б для быстрого входа | `BIRKA_TEST_GUEST_B_EMAIL`, `BIRKA_TEST_GUEST_B_PASSWORD` |
 | Администратор для быстрого входа | `BIRKA_TEST_STAFF_EMAIL`, `BIRKA_TEST_STAFF_PASSWORD` |

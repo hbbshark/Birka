@@ -1,15 +1,18 @@
 import type { Stay } from "@/lib/stays";
 import { HomeIcon } from "./home-icon";
 import { money } from "@/lib/requests";
+import { roomFloor } from "@/lib/room";
 
-export function StayCard({ stay, total, hasPendingPrices = false }: { stay?: Stay; total?: number; hasPendingPrices?: boolean }) {
+export function StayCard({ stay, profileRoom, total, hasPendingPrices = false }: { stay?: Stay; profileRoom: string; total?: number; hasPendingPrices?: boolean }) {
+  const room = stay?.room_number.trim() || profileRoom?.trim() || "";
+  const floor = roomFloor(room, stay?.floor);
   return (
     <section className={`stay-card${total !== undefined ? " stay-card-with-total" : ""}`} aria-labelledby="stay-title">
       <div className="stay-card-content">
       <h2 id="stay-title" className="stay-label">Ваш номер</h2>
       <div className="room-row">
-        <p className="room-number">{stay?.room_number ?? "312"}</p>
-        <span className="floor-tag">{stay?.floor ?? 3} этаж</span>
+        <p className="room-number">{room || "—"}</p>
+        {floor !== undefined && <span className="floor-tag">{floor} этаж</span>}
       </div>
       <div className="stay-details">
         <p className="stay-dates">{stay?.dates.replace(/ \d{4}$/, "") ?? "12–16 октября"} · {stay?.guests ?? 2} {stay?.guests === 1 ? "гость" : (stay?.guests ?? 2) < 5 ? "гостя" : "гостей"}</p>

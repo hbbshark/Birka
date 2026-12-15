@@ -4,6 +4,7 @@ const icons = {
   home: [23.25, 23.3206],
   services: [23.8396, 23.8396],
   requests: [23.25, 24.5],
+  "chat-active": [25.4524, 24.4988],
   chat: [25.4524, 24.4988],
   account: [22, 24.5],
   "account-active": [22, 24.5],

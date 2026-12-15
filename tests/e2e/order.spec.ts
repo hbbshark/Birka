@@ -12,6 +12,44 @@ test.beforeEach(async ({ request }) => {
   await request.get("http://127.0.0.1:55433/qa/reset");
 });
 
+test("chat starts empty, staff opens a request and receives the guest reply",async({page,browser})=>{
+  await login(page,"guest");
+  await page.goto("/services/pillow");
+  await page.getByText("Отправить заявку",{exact:true}).tap();
+  await expect(page.getByText("Заявка отправлена")).toBeVisible();
+  await page.goto("/chat");
+  await expect(page.locator(".greeting")).toBeVisible();
+  await expect(page.locator(".bubble")).toHaveCount(0);
+  await page.screenshot({path:test.info().outputPath("guest.png")});
+  const context=await browser.newContext({...test.info().project.use,deviceScaleFactor:1});
+  try {
+    const staff=await context.newPage();
+    await login(staff,"staff");
+    await staff.locator(".intake-accept").tap();
+    await staff.getByText("К заявкам").tap();
+    await staff.getByText("Чат по заявке").tap();
+    await expect(staff.locator(".chat-order")).toContainText("Дополнительная подушка");
+    await expect(staff.locator(".bubble")).toHaveCount(0);
+    await staff.getByRole("textbox").fill("Принести сейчас?");
+    await staff.getByRole("button",{name:"Отправить"}).tap();
+    await expect(page.locator(".bubble")).toContainText("Дополнительная подушка");
+    await page.getByRole("textbox").fill("Да, спасибо");
+    await page.getByRole("button",{name:"Отправить"}).tap();
+    await expect(staff.locator(".incoming")).toContainText("Да, спасибо");
+    await staff.screenshot({path:test.info().outputPath("staff.png")});
+    await expect(page.locator(".composer select")).toHaveCount(0);
+    await expect(page.locator(".bubble strong").first()).toHaveText("Дополнительная подушка");
+    await page.getByRole("textbox").fill("Вопрос в поддержку");
+    await staff.goto("/admin?tab=active");
+    await staff.getByRole("button",{name:"Выполнено"}).tap();
+    await expect(staff.locator(".admin-request-card")).toHaveCount(0);
+    await page.getByRole("button",{name:"Отправить"}).tap();
+    const general=page.locator(".bubble").last();
+    await expect(general).toContainText("Вопрос в поддержку");
+    await expect(general.locator("strong")).toHaveCount(0);
+  }finally{await context.close();}
+});
+
 test("AC-1–5: order persists, belongs to its guest, moves through work and archive", async ({ browser, page }) => {
   await login(page, "guest");
   await page.goto("/services/pillow");
@@ -128,6 +166,7 @@ test("bookings, room entry and all seven inspection steps", async ({page}) => {
   await page.getByLabel("Управление бронированием Москва").tap();
   await page.getByText("Сделать активным").tap();
   await expect(page.locator(".room-number")).toHaveText("206");
+  await expect(page.locator(".floor-tag")).toHaveText("2 этаж");
   await page.getByText("Открыть дверь").tap();
   await page.getByText("Показать вход в номер").tap();
   await page.getByText("Осмотреть номер").tap();

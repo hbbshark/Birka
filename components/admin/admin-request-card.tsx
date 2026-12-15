@@ -13,7 +13,6 @@ import { Intake } from "./intake";
 
 function AdminRequestCard({ item }: {item: AdminRequest}) {
   const [result, action, busy] = useActionState(changeRequestStatus, {});
-  const [chat, setChat] = useState(false);
   const paused = item.status === "paused";
   const actions = [
     ["cancelled","Отменить","cancel"],
@@ -30,8 +29,7 @@ function AdminRequestCard({ item }: {item: AdminRequest}) {
       </button>)}
     </form>}
     {result.error && <p role="alert">{result.error}</p>}
-    <button className="staff-chat" aria-expanded={chat} onClick={() => setChat(!chat)}>Чат по заявке<HomeIcon name="chevron-right" /></button>
-    {chat && <p className="muted-text">Переписка пока не подключена.</p>}
+    <Link className="staff-chat" prefetch={false} href={"/chat?request="+item.id}>Чат по заявке<HomeIcon name="chevron-right" /></Link>
   </article>;
 }
 
@@ -43,11 +41,11 @@ export function AdminFeed({queue, remaining, entry, rows, archive, page, more}: 
   if (entry && (queue.length || accepted)) return <Intake queue={queue} remaining={remaining} accepted={accepted} advance={() => setAccepted(n=>n+1)} />;
   return <main className="catalog-page admin-page guest-list staff-feed">
     <AdminHeader />
+    {remaining > 0 && <Link className="primary-action" href="/admin">Новые заявки · {remaining}</Link>}
     <nav className="status-tabs" aria-label="Разделы заявок администратора">
       <Link href="/admin?tab=active" aria-current={!archive ? "page" : undefined}>Активные</Link>
       <Link href="/admin?tab=completed" aria-current={archive ? "page" : undefined}>Завершённые</Link>
     </nav>
-    {remaining > 0 && <Link className="primary-action" href="/admin">Новые заявки · {remaining}</Link>}
     {rows.map(item => <AdminRequestCard key={item.id + item.updated_at} item={item} />)}
     {!rows.length && (
       <InfoCard title={archive ? "Здесь отображаются выполненные заявки" : "Здесь появятся активные заявки"}>

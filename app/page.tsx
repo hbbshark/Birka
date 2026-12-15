@@ -71,7 +71,7 @@ async function HomeContent() {
       <main className={`home-page${hasOrders ? " home-with-orders" : ""}`}>
         {activeStatus && <Link className="booking-link order-progress" href={activeId ? `/requests/${activeId}` : "/requests"}><span>{statusText}</span><HomeIcon name="chevron-right" /></Link>}
         <h1 className="welcome">Добро пожаловать,<br />{context.displayName}</h1>
-        {stay === null ? <Link href="/bookings?view=add" className="primary-action">Добавить бронирование</Link> : <StayCard stay={stay} total={hasOrders ? totalCents / 100 : undefined} hasPendingPrices={hasPendingPrices} />}
+        {stay === null ? <Link href="/bookings?view=add" className="primary-action">Добавить бронирование</Link> : <StayCard stay={stay} profileRoom={context.profileRoom} total={hasOrders ? totalCents / 100 : undefined} hasPendingPrices={hasPendingPrices} />}
         <Link className="booking-link" href="/bookings" prefetch={false}>
           <HomeIcon name="switch-booking" /><span>Мои бронирования</span>
         </Link>

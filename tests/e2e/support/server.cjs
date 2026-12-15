@@ -17,6 +17,7 @@ const users = {
 };
 let rows = [], tokens = new Map(), failWrite = false, failRead = false, time = Date.now();
 const bookings = new Map();
+const chat = [];
 let oldSchema=false;
 const ts=require('typescript');const vm=require('node:vm');const definitions={};
 vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(project,'lib/service-order.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports:definitions});
@@ -52,7 +53,7 @@ const provider = http.createServer(async (req, res) => {
     }
     send(200, value, total);
   }
-  if(url.pathname==='/qa/reset'){bookings.clear();rows=[];failWrite=false;failRead=false;return send(200,{ok:true});}
+  if(url.pathname==='/qa/reset'){chat.length=0;bookings.clear();rows=[];failWrite=false;failRead=false;return send(200,{ok:true});}
   if(url.pathname==='/qa/new-schema'){oldSchema=false;return send(200,{ok:true});}
   if (url.pathname === '/qa/fail-write') { failWrite = true; return send(200, { ok: true }); }
   if (url.pathname === '/qa/fail-read') { failRead = true; return send(200, { ok: true }); }
@@ -67,6 +68,17 @@ const provider = http.createServer(async (req, res) => {
     {id:crypto.randomUUID(), code:'1002', state:'hidden', room_number:'206', floor:2, city:'Москва', address:'Персиковая, 151', dates:'14–18 декабря 2026', guests:1, entered:false}
   ]);
   const list = bookings.get(user.id), active = list.find(b=>b.state==='active');
+  if(url.pathname==='/rest/v1/chat_messages'){
+    if(req.method==='POST'){
+      chat.push({...body,id:chat.length+1,from_staff:user.role==='staff',created_at:new Date().toISOString(),order:rows.find(r=>r.id===body.request_id)});
+      return send(201);
+    }
+    const filter=url.searchParams.get('request_id');
+    const after=Number(url.searchParams.get('id')?.slice(3)||0);
+    const matching=chat.filter(m=>m.id>after && m.guest_id===url.searchParams.get('guest_id').slice(3) && (!filter || filter==='eq.'+m.request_id));
+    if(url.searchParams.get('limit')==='1') return result(matching.slice(-1));
+    return result(matching);
+  }
   if (url.pathname === '/rest/v1/bookings') return result(list.filter(b=>b.state!=='hidden'));
   if (url.pathname === '/rest/v1/rpc/change_stay') {
     const stay = list.find(b => b.code === body.target);

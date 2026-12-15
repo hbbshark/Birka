@@ -1,3 +1,4 @@
+import Link from "next/link";
 import Image from "next/image";
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
@@ -34,6 +35,7 @@ async function AdminAccount() {
       <div className="profile-divider" />
       <div className="profile-data-row"><span className="profile-data-icon"><Image src="/birka/mail.svg" width={20} height={20} alt="" unoptimized /></span><div><dt>Рабочая почта</dt><dd>{email || "Не указана"}</dd></div></div>
     </dl>
+    <Link href="/chat" className="secondary-action">Обращения в поддержку</Link>
     <SignOutButton />
   </>;
 }

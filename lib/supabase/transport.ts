@@ -7,12 +7,14 @@ export const supabaseFetch: typeof fetch = async (input, init) => {
   const parent = init?.signal ?? request?.signal;
   const headers = new Headers(init?.headers ?? request?.headers);
   for (let attempt = 0; ; attempt++) {
-    const timeout = AbortSignal.timeout(read ? 3000 : 10000);
+    const local = process.env.NODE_ENV === "development";
+    const timeout = AbortSignal.timeout(read ? (local && attempt ? 6500 : 3000) : 10000);
     const signal = parent ? AbortSignal.any([parent, timeout]) : timeout;
-    // Avoid reusing a stalled local development connection.
-    if (process.env.NODE_ENV === "development") headers.set("connection", "close");
     try {
-      const response = await fetch(input, { ...init, headers, signal, cache: "no-store" });
+      const options = { ...init, headers, signal, cache: "no-store" as const };
+      const response = local && !request
+        ? await (await import("./local-fetch")).localFetch(String(input), options)
+        : await fetch(input, options);
       if (read && !attempt && [502, 503, 504].includes(response.status)) {
         await response.body?.cancel();
         continue;
@@ -20,6 +22,12 @@ export const supabaseFetch: typeof fetch = async (input, init) => {
       if (response.body) await response.clone().arrayBuffer();
       return response;
     } catch (error) {
+      if (process.env.NODE_ENV === "development" && !parent?.aborted) {
+        const cause = error instanceof Error ? error.cause : null;
+        const code = cause && typeof cause === "object" && "code" in cause ? String(cause.code) : "";
+        console.warn("[Birka] Supabase", method, timeout.aborted ? "timeout" :
+          /^(UND_ERR_[A-Z_]+|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN)$/.test(code) ? code : "network");
+      }
       if (parent?.aborted || !read || attempt) throw error;
     }
   }

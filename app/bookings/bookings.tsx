@@ -1,4 +1,5 @@
 "use client";
+import { roomFloor } from "@/lib/room";
 
 import Link from "next/link";
 import { useActionState } from "react";
@@ -33,7 +34,7 @@ export function Bookings({ list, view }: { list: Stay[]; view: string }) {
     {visible.map(b => <article key={b.id} className={"booking-row " + b.state}>
       <span className="request-status">{{active:"Активное",upcoming:"Предстоящее",archived:"Архивное"}[b.state]}</span>
       <h2>{b.city}</h2><strong>{b.dates}</strong>
-      <p>{b.address}<br />Номер {b.room_number} · {b.floor} этаж · {b.guests} {b.guests === 1 ? "гость" : b.guests < 5 ? "гостя" : "гостей"}</p>
+      <p>{b.address}<br />Номер {b.room_number} · {roomFloor(b.room_number,b.floor)} этаж · {b.guests} {b.guests === 1 ? "гость" : b.guests < 5 ? "гостя" : "гостей"}</p>
       {!archived && <details><summary aria-label={`Управление бронированием ${b.city}`}>···</summary>
         <form action={action} className="booking-form">
           <input type="hidden" name="code" value={b.code} />

@@ -28,6 +28,7 @@
   --color-danger: #a32e23;
   --color-danger-soft: #fff0ed;
   --color-success: #235b45;
+  --color-status-completed: #48bc5b;
   --color-success-soft: #edf6ef;
   --text-page-title: 20px;
   --text-category: 18px;
@@ -142,7 +143,7 @@ input:focus-visible { outline: var(--focus-width) solid var(--color-ink); outlin
 
 .request-status { display: inline-flex; align-items: center; flex-shrink: 0; min-height: var(--chip-height); padding: var(--space-tiny) var(--chip-padding-x); border-radius: var(--radius-control); font-size: var(--text-descriptor); font-weight: 700; line-height: 1.3; white-space: nowrap; }
 .request-status-pending { background: var(--color-soft); color: var(--color-primary); }
-.request-status-success { background: var(--color-success-soft); color: var(--color-success); }
+.request-status-completed { background: var(--color-status-completed); color: var(--color-on-primary); }
 .request-status-danger { background: var(--color-danger-soft); color: var(--color-danger); }
 .request-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
 .account-field textarea, .account-field select { display: block; width: 100%; min-width: 0; min-height: var(--control-height); padding: var(--space-row); border: var(--control-border) solid var(--color-line); border-radius: var(--radius-control); background: var(--color-canvas); color: var(--color-ink); font: inherit; font-weight: 400; }
