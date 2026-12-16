@@ -235,7 +235,7 @@ button:disabled { cursor: default; opacity: var(--disabled-opacity); }
 .primary-action { display: flex; align-items: center; justify-content: center; width: 100%; min-height: var(--control-height); border: 0; border-radius: var(--radius-control); padding: var(--space-column); background: var(--color-primary); color: var(--color-on-primary); text-align: center; font-size: var(--text-subtitle); font-weight: 600; line-height: 1; }
 .primary-action:active { background: var(--color-primary-pressed); }
 .white-action { background: var(--color-surface); color: var(--color-ink); }
-.white-action:active { background: var(--color-muted-pressed); }
+.white-action:active, .quiet-action:active { background: var(--color-muted-pressed); }
 .secondary-action { display: block; padding: var(--space-column); text-align: center; font-size: var(--text-body); font-weight: 600; text-decoration: underline; }
 .screen-state { display: flex; flex-direction: column; gap: var(--space-section); padding-block: var(--space-section); }
 .screen-state h2, .sheet-success h2 { font-size: var(--text-page-title); font-weight: 700; line-height: 1.2; }

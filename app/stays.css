@@ -29,13 +29,62 @@
 .step-dots button[aria-current]::after { width:8px; height:8px; background:var(--color-primary); }
 .moods { display:flex; gap:8px; }
 .moods button { flex:1; display:grid; place-items:center; height:64px; background:var(--color-surface); border-radius:16px; }
-.moods [aria-pressed=true] { background:var(--color-soft); box-shadow:inset 0 0 0 2px var(--color-primary); }
+.moods button span { width:32px; height:32px; background:currentColor; mask-size:contain; mask-repeat:no-repeat; }
+.moods [aria-pressed=true] { color:var(--color-primary); background:var(--color-soft); box-shadow:inset 0 0 0 2px var(--color-primary); }
 .inspection-photos { display:flex; align-items:center; gap:10px; margin-top:12px; }
 .inspection-photos button, .inspection-photos label { position:relative; overflow:hidden; border-radius:14px; }
-.inspection-photos img { width:80px; height:80px; object-fit:cover; }
+.inspection-photos button img { width:80px; height:80px; object-fit:cover; }
 .inspection-photos span { position:absolute; right:0; top:0; padding:2px 8px; background:white; }
-.inspection-photos label { background:var(--color-surface); padding:12px; }
+.inspection-photos label { background:var(--color-surface); padding:12px; border-radius:12px; }
 .inspection-photos input { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:pointer; }
 .inspection-photos label:focus-within { outline:2px solid currentColor; }
 .inspection .guest-actions { text-align:center; gap:16px; }
 .inspection .primary-action:disabled { background:var(--color-surface); color:var(--color-text-muted); opacity:1; }
+
+.door-scan {
+  position:relative; isolation:isolate; overflow:hidden; width:min(100%,var(--page-width));
+  min-height:100dvh; margin:auto; display:flex; flex-direction:column;
+  padding:0 var(--space-page) max(30px,env(safe-area-inset-bottom));
+  background:var(--color-primary); color:white; user-select:none; -webkit-touch-callout:none;
+}
+/* UI-kit / Animation NFC — four 393 × 852 frames, 3s per transition. */
+.door-scan::before, .door-scan::after {
+  content:""; position:absolute; z-index:-1; inset:0; transform-origin:0 0;
+  background:url("/birka/nfc-glow.svg") center / 100% 100% no-repeat;
+  animation:nfc-bottom 12s ease-in-out infinite;
+}
+.door-scan::after { animation-name:nfc-top; }
+.door-sensor {
+  flex:1; min-height:340px; margin-inline:calc(-1 * var(--space-page));
+  display:grid; place-content:center; padding-bottom:1.4dvh; text-align:center;
+  font-size:20px; font-weight:700; line-height:1;
+  touch-action:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent;
+}
+@keyframes nfc-bottom {
+  0%, 100% { transform:translate(-28.753%,56.221%) scale(1.28753,0.59390); }
+  25% { transform:translate(-28.753%,44.366%) scale(1.54453,0.71244); }
+  50% { transform:translate(10.687%,57.629%) scale(1.12977,0.52113); }
+  75% { transform:translate(-23.155%,43.192%) scale(0.95929,0.46127); }
+}
+@keyframes nfc-top {
+  0%, 100% { transform:translate(15.267%,-14.789%) scale(1.21374,0.55986); }
+  25% { transform:translate(-24.936%,-15.845%) scale(1.00000,0.46127); }
+  50% { transform:translate(-27.226%,3.991%) scale(1.31807,0.60798); }
+  75% { transform:translate(17.557%,0.000%) scale(1.31807,0.60798); }
+}
+.door-code { display:grid; gap:14px; font-size:14px; line-height:17px; }
+.door-code p { color:var(--color-text-muted); }
+.door-code [role=alert] { padding:16px; border-radius:var(--radius-card); background:var(--color-danger-soft); color:var(--color-danger); }
+.door-code [role=alert] p { margin-top:6px; }
+.door-digits { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.door-digits span, .door-retry { display:grid; place-items:center; box-shadow:var(--shadow-nav); }
+.door-digits span { aspect-ratio:1; border-radius:var(--radius-control); font-size:28px; font-weight:800; }
+.door-digits:active span, .door-retry:active { background:var(--color-muted-pressed); }
+.door-retry { position:absolute; left:var(--space-page); top:calc(var(--catalog-title-top) - 11px); width:40px; height:40px; border-radius:50%; }
+.door-code .quiet-action { gap:16px; }
+.room-welcome > img { animation:door-arrive .65s ease-out; }
+@keyframes door-arrive { from { opacity:0; transform:translateY(12px) scale(.93); } }
+@media (prefers-reduced-motion: reduce) {
+  .door-scan::before, .door-scan::after { animation-play-state:paused; }
+  .room-welcome > img { animation:none; }
+}

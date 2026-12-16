@@ -95,6 +95,7 @@ const provider = http.createServer(async (req, res) => {
     return result(true);
   }
   if (url.pathname === '/rest/v1/inspections') {
+    if (body.answers.some(v => v.rating === 3 && (v.comment || v.photos.length))) return send(400,{code:'23514'});
     if(body.booking_id !== active.id || body.answers.length!==7 || body.answers.some(v=>!v.rating) || body.answers[0].photos.length!==1) return send(400,{code:'23514'});
     return send(201);
   }

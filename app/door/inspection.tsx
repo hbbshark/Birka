@@ -73,14 +73,16 @@ export function Inspection({ id, back, finish }: { id: string; back: () => void;
     if (!answers.every(v => v.rating)) return;
     setBusy(true); setError("");
     try {
-      if (!await inspectRoom(id,answers)) throw Error();
+      const submitted = answers.map(answer => answer.rating === 3
+        ? { rating: 3, comment: "", photos: [] } : answer);
+      if (!await inspectRoom(id,submitted)) throw Error();
       finish();
     } catch { setError("Не удалось сохранить осмотр. Проверьте бронирование и повторите попытку."); }
     finally { setBusy(false); }
   }
   return <main className="catalog-page guest-detail inspection">
     <header className="catalog-header back-header"><button className="inspect-back" aria-label="Назад" disabled={busy} onClick={() => move(index-1)}><HomeIcon name="chevron-right" /></button><h1>Осмотр номера</h1></header>
-    <p>Осмотритесь и выберите настроение<br />для каждого пункта.</p>
+    <p>Осмотритесь и выберите оценку<br />для каждого пункта.</p>
     <section aria-live="polite" className="inspect-step" onTouchStart={e => touch.current = e.touches[0].clientX} onTouchEnd={e => {
       const delta = e.changedTouches[0].clientX - touch.current;
       if (Math.abs(delta)>50) move(Math.max(0,index + (delta<0 ? 1 : -1)));
@@ -89,14 +91,16 @@ export function Inspection({ id, back, finish }: { id: string; back: () => void;
     </section>
     <div className="step-dots">{steps.map(([label],i) => <button key={label} aria-label={label} aria-current={i===index ? "step" : undefined} onClick={() => move(i)} disabled={busy || answers.slice(0,i).some(v => !v.rating)} />)}</div>
     <div className="moods">{["Плохо","Нормально","Отлично"].map((label,i) =>
-      <button key={label} disabled={busy} aria-label={label} aria-pressed={current.rating===i+1} onClick={() => change({rating:i+1})}>
-        <Image src={`/birka/mood-${i}.svg`} alt="" width={32} height={32} unoptimized /></button>)}</div>
-    {!!current.rating && <div className="comment-field">
+      <button key={label} disabled={busy} aria-label={label} aria-pressed={current.rating===i+1} onClick={() => { setError(""); change({rating:i+1}); }}>
+        <span aria-hidden="true" style={{maskImage:`url(/birka/mood-${i}.svg)`}} /></button>)}</div>
+    {(current.rating === 1 || current.rating === 2) && <div className="comment-field">
       <label htmlFor="note">Комментарий</label>
       <textarea id="note" disabled={busy} value={current.comment} placeholder="Необязательно" maxLength={500} onChange={e => change({comment:e.target.value})} />
       <div className="inspection-photos">
         {current.photos.map((src,i) => <button key={i} disabled={busy} aria-label={`Удалить фото ${i+1}`} onClick={() => change({photos:current.photos.filter((_,j)=>i!==j)})}><Image src={src} width={80} height={80} alt="" unoptimized /><span>×</span></button>)}
-        {current.photos.length<2 && ["Фото","Камера"].map((label,i) => <label key={label}>{label}<input type="file" accept="image/*" disabled={busy} multiple={!i} capture={i ? "environment" : undefined}
+        {current.photos.length<2 && ["Выбрать фото","Сделать фото"].map((label,i) => <label key={label} title={label}>
+          <Image src={i ? "/birka/camera-small.svg" : "/birka/paperclip-small.svg"} width={16} height={16} alt="" unoptimized />
+          <input aria-label={label} type="file" accept="image/*" disabled={busy} multiple={!i} capture={i ? "environment" : undefined}
           onChange={event => { void add(Array.from(event.target.files ?? [])); event.target.value=""; }} /></label>)}
       </div>
     </div>}

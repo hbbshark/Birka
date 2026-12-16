@@ -190,30 +190,77 @@ test("bookings, room entry and all seven inspection steps", async ({page}) => {
   await expect(page.locator(".room-number")).toHaveText("206");
   await expect(page.locator(".floor-tag")).toHaveText("2 этаж");
   await page.getByText("Открыть дверь").tap();
-  await page.getByText("Показать вход в номер").tap();
+  await page.getByText("Показать код").tap();
+  await expect(page.locator(".door-code").getByRole("alert")).toHaveCount(0);
+  const digits = page.locator(".door-digits");
+  await expect(digits).toHaveText(/^\d{4}$/);
+  const originalCode = await digits.textContent();
+  await digits.locator("span").first().tap();
   await page.getByText("Осмотреть номер").tap();
-  await expect(page.locator(".moods img")).toHaveCount(3);
-  await page.locator(".moods img").evaluateAll(nodes => Promise.all(nodes.map(img => (img as HTMLImageElement).decode())));
-  await page.screenshot({path:test.info().outputPath("inspection.png")});
+  await expect(page.locator(".moods button")).toHaveCount(3);
+  const note = page.getByLabel("Комментарий");
+  await expect(note).toHaveCount(0);
   await expect(page.getByText("Дальше")).toBeDisabled();
-  await page.getByLabel("Отлично").tap();
+  for (const mood of ["Плохо", "Нормально"]) {
+    await page.getByLabel(mood).tap();
+    await expect(page.getByLabel(mood).locator("span")).toHaveCSS("background-color","rgb(255, 116, 46)");
+    await expect(note).toBeVisible();
+  }
+  await note.fill("Тест");
+  await expect(page.getByLabel("Сделать фото")).toHaveAttribute("capture", "environment");
+  await page.locator(".inspection-photos img").evaluateAll(nodes => Promise.all(nodes.map(img => (img as HTMLImageElement).decode())));
+  await page.screenshot({path:test.info().outputPath("inspection.png")});
   await page.locator('input[type=file]').first().setInputFiles(["public/birka/brand-icon.png","public/birka/brand-icon.png"]);
   await page.getByLabel("Удалить фото 2").tap();
+  await page.getByLabel("Отлично").tap();
+  await expect(page.getByLabel("Отлично").locator("span")).toHaveCSS("background-color","rgb(255, 116, 46)");
+  await expect(note).toHaveCount(0);
+  await expect(page.locator(".inspection-photos")).toHaveCount(0);
+  await page.screenshot({path:test.info().outputPath("positive.png")});
+  await page.getByLabel("Нормально").tap();
+  await expect(note).toHaveValue("Тест");
+  await expect(page.getByLabel("Удалить фото 1")).toBeVisible();
   for(let i=1;i<=6;i++){
     await page.getByText("Дальше").tap();
     await expect(page.locator(".inspect-step b")).toHaveText("0"+(i+1));
     await page.getByLabel("Нормально").tap();
+    if (i === 1) {
+      await note.fill("Скрытый черновик");
+      await page.getByLabel("Выбрать фото").setInputFiles("public/birka/brand-icon.png");
+      await expect(page.getByLabel("Удалить фото 1")).toBeVisible();
+      await page.getByLabel("Отлично").tap();
+    }
   }
   await page.getByText("Завершить осмотр").tap();
   await page.getByText("К отдыху").tap();
   await page.getByText("Открыть дверь").tap();
-  await page.getByText("Показать вход в номер").tap();
+  await expect(page.locator(".door-code").getByRole("alert")).toContainText("Замок не найден");
+  await expect(digits).toHaveText(originalCode!);
+  await digits.locator("span").last().tap();
   await expect(page.getByText("К услугам отеля")).toBeVisible();
+  await page.locator(".room-welcome img").evaluate(async node => { await (node as HTMLImageElement).decode(); });
+  await page.screenshot({path:test.info().outputPath("welcome.png"), animations:"disabled"});
   await page.goto("/bookings");
   await page.getByLabel("Управление бронированием Санкт-Петербург").tap();
   page.once("dialog", dialog => dialog.accept());
   await page.getByRole("button",{name:"Удалить бронирование"}).tap();
   await expect(page.locator(".booking-row")).toHaveCount(1);
+});
+
+test("door demo cancels a short press, retries and opens on hold", async ({page}) => {
+  await login(page,"guest");
+  await page.getByText("Открыть дверь").tap();
+  const sensor = page.locator(".door-sensor");
+  await expect(sensor).toBeVisible();
+  await page.screenshot({path:test.info().outputPath("scan.png")});
+  await sensor.tap();
+  await expect(page.locator(".door-code").getByRole("alert")).toContainText("Замок не найден");
+  await page.screenshot({path:test.info().outputPath("code.png")});
+  await expect(page.getByText("Обратиться в поддержку")).toHaveAttribute("href", "/chat");
+  await page.getByRole("button", {name:"Назад"}).tap();
+  await expect(sensor).toBeVisible();
+  await sensor.click({delay:1650});
+  await expect(page.getByText("Добро пожаловать в номер")).toBeVisible();
 });
 
 test("all eleven orders open their own detail page and edit the same row", async ({page}) => {
