@@ -27,7 +27,8 @@ test("first stay survives manual 404 and activates once",async({page,request})=>
   await expect(page.locator(".found-stay")).toBeVisible();
   await page.getByRole("button",{name:"Продолжить"}).tap();
   await expect(page.locator(".home-page .room-number")).toBeVisible();
-  await expect(page.locator(".stay-card")).toHaveCSS("background-color","rgb(255, 116, 46)");
+  await expect(page.locator(".first-stay")).toHaveCount(0);
+  await expect(page.locator(".home-page .stay-card")).toHaveCSS("background-color","rgb(255, 116, 46)");
   await page.reload();
   await expect(page.locator(".home-page .room-number")).toHaveText("312");
   await expect(page.locator(".first-stay")).toHaveCount(0);
