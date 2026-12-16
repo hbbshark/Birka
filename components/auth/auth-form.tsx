@@ -13,7 +13,7 @@ export function AuthForm({ mode }: { mode: "login" | "signup" }) {
     <form action={action} className="account-form">
       <div className="auth-fields">
         {signingUp && <InputField id="auth-name" label="Имя" name="name" autoComplete="given-name" required maxLength={80} />}
-        {signingUp && <InputField id="auth-phone" label="Номер телефона" name="phone" type="tel" inputMode="tel" autoComplete="tel" placeholder="+7 (999) 123-45-67" required maxLength={40} />}
+        {signingUp && <InputField id="auth-phone" label="Номер телефона" name="phone" type="tel" inputMode="tel" autoComplete="tel" required maxLength={40} />}
         <InputField id="auth-email" label="Email" name="email" type="email" autoComplete="email" required maxLength={254} />
         <InputField id="auth-password" label="Пароль" name="password" type="password" autoComplete={signingUp ? "new-password" : "current-password"} required minLength={8} maxLength={128} aria-describedby="password-help" />
       </div>

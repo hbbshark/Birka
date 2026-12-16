@@ -124,6 +124,8 @@ a { color: inherit; text-decoration: none; -webkit-tap-highlight-color: transpar
 a:focus-visible { outline: var(--focus-width) solid var(--color-ink); outline-offset: var(--focus-offset); }
 input:focus-visible { outline: var(--focus-width) solid var(--color-ink); outline-offset: var(--focus-offset); }
 .account-page { overflow-wrap: anywhere; }
+.home-page.login-page { min-height:100dvh; padding-bottom:max(20px,env(safe-area-inset-bottom)); }
+.test-login-link { margin-top:auto; }
 .account-page h1 { font-size: var(--text-heading); font-weight: 700; line-height: 1.1; }
 .account-page p { font-size: var(--text-body); line-height: 1.4; }
 .account-form, .auth-fields, .account-field, .account-details { display: flex; flex-direction: column; gap: var(--space-column); }
@@ -318,7 +320,7 @@ html[data-service-sheet-open], html[data-service-sheet-open] body { background: 
 :root { --stay-total-height: 72px; --receipt-stroke: 8px; --receipt-pattern-width: 42px; }
 .stay-card-content { display: flex; flex-direction: column; gap: var(--space-small); padding: var(--space-row) var(--space-page); }
 .stay-card-with-total .door-link { max-width: none; }
-.home-with-orders .welcome { font-size: var(--text-profile-name); line-height: 1; }
+.welcome.compact { font-size: var(--text-profile-name); line-height: 1; }
 .order-progress { justify-content: space-between; }
 .order-progress > span:first-child { flex: 1; }
 .order-progress > .icon-slot { flex: none; }

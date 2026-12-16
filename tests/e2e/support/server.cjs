@@ -31,6 +31,7 @@ env.VERCEL_ENV = 'preview';
 env.BIRKA_MONITORING_DRILL_ENABLED = 'true';
 function userRecord(user) { return { id: user.id, aud: 'authenticated', role: 'authenticated', email: user.email, email_confirmed_at: '2026-01-01T00:00:00Z', app_metadata: { provider: 'email' }, user_metadata: { display_name: user.name || 'Администратор', contact_phone: '+79991234567' }, identities: [], created_at: '2026-01-01T00:00:00Z' }; }
 function issue(user) {
+  user.signedInAt = new Date().toISOString();
   const enc = x => Buffer.from(JSON.stringify(x)).toString('base64url');
   const token = enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({ sub: user.id, role: 'authenticated', aud: 'authenticated', exp: Math.floor(Date.now()/1000)+3600, iat: Math.floor(Date.now()/1000), iss: 'http://127.0.0.1:55433/auth/v1' }) + '.' + Buffer.from('synthetic-signature-not-valid-elsewhere').toString('base64url');
   tokens.set(token, user);
@@ -60,7 +61,7 @@ const provider = http.createServer(async (req, res) => {
   if (url.pathname === '/qa/fail-read') { failRead = true; return send(200, { ok: true }); }
   if (url.pathname === '/qa/recover-read') { failRead = false; return send(200, { ok: true }); }
   if (url.pathname === '/auth/v1/token') return send(200, issue(Object.values(users).find(u=>u.email===body.email) || users.guest));
-  if (url.pathname === '/auth/v1/user') return user ? send(200, userRecord(user)) : send(401, { code: 'bad_jwt', message: 'synthetic unauthenticated' });
+  if (url.pathname === '/auth/v1/user') return user ? send(200, {...userRecord(user), last_sign_in_at:user.signedInAt}) : send(401, { code: 'bad_jwt', message: 'synthetic unauthenticated' });
   if (url.pathname === '/auth/v1/logout') return send(204);
   if (url.pathname.includes('jwks')) return send(200, { keys: [] });
   if (!user) return send(401, { code: '42501', message: 'synthetic unauthenticated' });

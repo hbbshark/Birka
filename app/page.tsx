@@ -8,6 +8,7 @@ import { BottomNavigation } from "@/components/home/bottom-navigation";
 import { HomeIcon } from "@/components/home/home-icon";
 import { ServiceShortcuts } from "@/components/home/service-shortcuts";
 import { StayCard } from "@/components/home/stay-card";
+import { Greeting } from "@/components/home/greeting";
 import { requestContext } from "@/lib/requests-server";
 import { redirect } from "next/navigation";
 import { getServiceDefinition } from "@/lib/service-order";
@@ -73,7 +74,8 @@ async function HomeContent({searchParams}: PageProps<"/">) {
   const home = <>
       <main className={`home-page${hasOrders ? " home-with-orders" : ""}`}>
         {activeStatus && <Link className="booking-link order-progress" href={activeId ? `/requests/${activeId}` : "/requests"}><span>{statusText}</span><HomeIcon name="chevron-right" /></Link>}
-        <h1 className="welcome">Добро пожаловать,<br />{context.displayName}</h1>
+        <Greeting name={context.displayName} login={context.userId + ":" + context.signedInAt}
+          firstStay={!!stay?.welcome_pending} />
         {stay === null ? <Link href="/bookings?view=add" className="primary-action">Добавить бронирование</Link> : <StayCard stay={stay} profileRoom={context.profileRoom} total={hasOrders ? totalCents / 100 : undefined} hasPendingPrices={hasPendingPrices} />}
         <Link className="booking-link" href="/bookings" prefetch={false}>
           <HomeIcon name="switch-booking" /><span>Мои бронирования</span>

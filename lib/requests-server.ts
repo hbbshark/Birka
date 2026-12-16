@@ -10,5 +10,5 @@ export async function requestContext() {
   if (profile.error || !profile.data) throw new Error("Profile unavailable");
   if (profile.data.role !== "staff" && profile.data.role !== "guest") throw new Error("Invalid role");
   const displayName = typeof profile.data.display_name === "string" ? profile.data.display_name.trim() || "Гость" : "Гость";
-  return { supabase, userId: data.user.id, staff: profile.data.role === "staff", displayName, profileRoom: profile.data.room_number as string };
+  return { supabase, userId: data.user.id, signedInAt: data.user.last_sign_in_at, staff: profile.data.role === "staff", displayName, profileRoom: profile.data.room_number as string };
 }

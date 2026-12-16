@@ -18,7 +18,7 @@ export async function proxy(request: NextRequest) {
   response.headers.set("Cache-Control", "private, no-store");
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  const protectedPage = !["/login", "/signup"].includes(path) && !path.startsWith("/auth/");
+  const protectedPage = !["/login", "/login/test", "/signup"].includes(path) && !path.startsWith("/auth/");
   function login() {
     const destination = request.nextUrl.clone();
     destination.pathname = "/login";
@@ -55,5 +55,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/admin/:path*", "/account/:path*", "/login", "/signup", "/auth/:path*", "/requests/:path*", "/services/:path*", "/bookings/:path*", "/door/:path*", "/chat/:path*"],
+  matcher: ["/", "/admin/:path*", "/account/:path*", "/login/:path*", "/signup", "/auth/:path*", "/requests/:path*", "/services/:path*", "/bookings/:path*", "/door/:path*", "/chat/:path*"],
 };

@@ -1,23 +1,18 @@
 import { AuthForm } from "@/components/auth/auth-form";
 import Link from "next/link";
-import { TestLogin } from "@/components/auth/test-login";
-import { headers } from "next/headers";
 import { Suspense } from "react";
-import { loginRequestHost, testLoginAllowed } from "@/lib/test-login-policy";
+import { testLoginEnabled } from "@/lib/test-login-enabled";
 
-async function QuickAccounts() {
-  const mode = process.env.NODE_ENV;
-  if (mode !== "development" && mode !== "production") return null;
-  if (mode === "development" ? process.env.BIRKA_TEST_LOGIN_ENABLED !== "true" : process.env.BIRKA_DEMO_LOGIN_ENABLED !== "true") return null;
-  const host = loginRequestHost(await headers());
-  return testLoginAllowed(mode, process.env.BIRKA_TEST_LOGIN_ENABLED, host, process.env.BIRKA_DEMO_LOGIN_ENABLED, process.env.BIRKA_DEMO_LOGIN_HOSTS) ? <TestLogin publicDemo={mode === "production"} /> : null;
+async function TestLoginLink() {
+  if (!await testLoginEnabled()) return null;
+  return <Link href="/login/test" className="secondary-action test-login-link">Тестовый вход</Link>;
 }
 
 export default function LoginPage() {
-  return <main className="home-page account-page">
+  return <main className="home-page account-page login-page">
     <h1>Вход</h1>
-    <Suspense fallback={null}><QuickAccounts /></Suspense>
     <AuthForm mode="login" />
     <Link href="/signup" className="secondary-action">Нет аккаунта? Зарегистрируйтесь</Link>
+    <Suspense fallback={null}><TestLoginLink /></Suspense>
   </main>;
 }

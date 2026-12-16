@@ -12,6 +12,18 @@ test.beforeEach(async ({ request }) => {
   await request.get("http://127.0.0.1:55433/qa/reset");
 });
 
+test("regular login hides demo accounts when demo access is disabled", async ({page}) => {
+  await page.goto("/login/test");
+  await expect(page).toHaveURL(/\/login$/);
+  await expect(page.getByLabel("Email", {exact:true})).toBeVisible();
+  await expect(page.getByRole("link", {name:"Тестовый вход"})).toHaveCount(0);
+  await expect(page.getByRole("button", {name:"Гость А"})).toHaveCount(0);
+  await page.getByRole("link",{name:"Нет аккаунта? Зарегистрируйтесь"}).tap();
+  await expect(page.getByRole("heading",{name:"Регистрация"})).toBeVisible();
+  await expect(page.getByLabel("Имя",{exact:true})).toBeVisible();
+  await expect(page.getByText("Создайте аккаунт гостя Birka.")).toHaveCount(0);
+});
+
 test("first stay survives manual 404 and activates once",async({page,request})=>{
   await request.get("http://127.0.0.1:55433/qa/first-stay");
   await page.setViewportSize({width:393,height:852});
@@ -32,6 +44,35 @@ test("first stay survives manual 404 and activates once",async({page,request})=>
   await page.reload();
   await expect(page.locator(".home-page .room-number")).toHaveText("312");
   await expect(page.locator(".first-stay")).toHaveCount(0);
+  const greeting = page.locator(".welcome");
+  await expect(greeting).toContainText("Добро пожаловать,");
+  await expect(greeting).toHaveCSS("font-size","40px");
+  await page.getByRole("link",{name:"Профиль",exact:true}).tap();
+  await expect(page.getByRole("heading",{name:"Личный кабинет"})).toBeVisible();
+  await page.getByRole("link",{name:"Главная",exact:true}).tap({timeout:5000});
+  await expect(greeting).toBeVisible();
+  await expect(page.getByRole("link",{name:"Главная",exact:true})).toHaveAttribute("aria-current","page");
+  await expect(greeting).toHaveCSS("font-size","28px");
+  await expect(greeting).toContainText("Добро пожаловать,");
+  await page.getByRole("link",{name:"Профиль",exact:true}).tap();
+  await expect(page.getByRole("heading",{name:"Личный кабинет"})).toBeVisible();
+  await page.getByRole("button",{name:"Выйти из аккаунта"}).tap();
+  await expect(page).toHaveURL(/\/login$/);
+  await login(page,"guest");
+  await expect(greeting).not.toContainText("Добро пожаловать");
+  await expect(greeting).toHaveCSS("font-size","40px");
+});
+
+test("returning guest greeting follows the device clock", async ({page}) => {
+  await login(page, "guest");
+  const heading = page.locator(".welcome");
+  await expect(heading).toContainText("Гость А");
+  for (const [hour, phrase] of [[0,"Доброй ночи"],[6,"Доброе утро"],[12,"Добрый день"],[18,"Добрый вечер"]] as const) {
+    const time = await page.evaluate(h => new Date().setHours(h,0,0,0),hour);
+    await page.clock.setFixedTime(time);
+    await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+    await expect(heading).toContainText(phrase + ",");
+  }
 });
 
 test("chat starts empty, staff opens a request and receives the guest reply",async({page,browser})=>{
