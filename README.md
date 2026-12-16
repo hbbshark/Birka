@@ -68,6 +68,7 @@ if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
 | Быстрый вход при локальной разработке | `BIRKA_TEST_LOGIN_ENABLED` |
 | Быстрый вход на разрешённых доменах Vercel | `BIRKA_DEMO_LOGIN_ENABLED`, `BIRKA_DEMO_LOGIN_HOSTS` |
 | Публичный телефон отеля в чате (необязательно) | `BIRKA_SUPPORT_PHONE` |
+| ИИ-помощник гостя, только на сервере (необязательно) | `TOKENHUB_API_KEY` |
 | Гость А для быстрого входа | `BIRKA_TEST_GUEST_A_EMAIL`, `BIRKA_TEST_GUEST_A_PASSWORD` |
 | Гость Б для быстрого входа | `BIRKA_TEST_GUEST_B_EMAIL`, `BIRKA_TEST_GUEST_B_PASSWORD` |
 | Администратор для быстрого входа | `BIRKA_TEST_STAFF_EMAIL`, `BIRKA_TEST_STAFF_PASSWORD` |
@@ -115,6 +116,20 @@ returning p.display_name, p.role;
 npm.cmd run build
 npm.cmd run start
 ```
+
+## Помощник в чате
+
+Добавьте ключ TokenHub в .env.local и перезапустите сервер. Для сайта задайте
+ту же переменную в Vercel и пересоберите приложение. В общем чате гостя
+выберите «Спросить ИИ-помощника». Не вводите личные данные. Вопрос передаётся
+через TokenHub в Hy4 Flash вместе с названиями и ценами активных услуг.
+Без ключа остаётся обычная поддержка. Демонстрация без вызова модели доступна
+в гостевой сессии по /chat?llm=loading, /chat?llm=error и /chat?llm=timeout.
+
+Проверка набора без сети — `node scripts/evals.mjs --dry-run`.
+Команда `npm.cmd run evals` расходует баланс TokenHub, выполняет до десяти вызовов
+на каталоге из миграций и сохраняет ответы в test-results/llm-*.jsonl.
+Оцените ответы вручную по [критериям](docs/llm-evals.md).
 
 ## Проверки КТ-4
 

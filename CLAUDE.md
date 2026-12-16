@@ -18,6 +18,7 @@ Tailwind CSS 4.3.3, ESLint 10.16.0. Источник точных версий �
 | Команда | Скрипт |
 | --- | --- |
 | `npm.cmd run dev` | `next dev` |
+| `npm.cmd run evals` | `node --env-file-if-exists=.env.local scripts/evals.mjs` |
 | `npm.cmd run build` | `next build` |
 | `npm.cmd run start` | `next start` |
 | `npm.cmd run lint` | `eslint` |

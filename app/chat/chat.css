@@ -19,6 +19,8 @@
 .chat-order p { font-size:12px; margin-top:5px; }
 .chat-log { flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; gap:16px; padding:12px 20px; scrollbar-width:none; }
 .chat-log>* { flex:none; }
+.assistant-switch { align-self:center; padding:12px; text-decoration:underline; font-weight:600; }
+.assistant-turn { display:grid; gap:12px; }
 .chat-log>:first-child { margin-top:auto; }
 .operator .chat-log { padding-bottom:31px; }
 .greeting { display:flex; align-items:flex-end; gap:16px; }

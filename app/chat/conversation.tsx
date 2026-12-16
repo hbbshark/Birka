@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState,useRef,useEffect,useCallback } from "react";
 import { messages,send,type Thread,type Message } from "./actions";
+import { Assistant } from "./assistant";
 
 async function compress(file:File) {
   if (file.size>15000000) throw Error();
@@ -24,7 +25,9 @@ async function compress(file:File) {
 const date=(value:string)=>new Date(value).toLocaleDateString("ru",{timeZone:"Europe/Moscow"});
 const clock=(value:string)=>new Date(value).toLocaleTimeString("ru",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit"});
 
-export function Conversation({thread}:{thread:Thread}) {
+export function Conversation({thread,enabled,demo}:{thread:Thread;enabled:boolean;demo?:string}) {
+  const [assistant,setAssistant]=useState(!!demo);
+  const [ready,setReady]=useState(false);
   const [rows,setRows]=useState<Message[]>([]);
   const [more,setMore]=useState(false);
   const [body,setBody]=useState("");
@@ -40,7 +43,9 @@ export function Conversation({thread}:{thread:Thread}) {
     const batch=await messages(thread,cursor).catch(()=>null);
     if(cursor!==latest.current) return;
     setOffline(!batch);
+    if(batch) setReady(true);
     if(!batch?.length) return;
+    if(cursor && batch.some(row=>row.from_staff || row.order)) setAssistant(false);
     if(!cursor) setMore(batch.length===25);
     latest.current=batch[batch.length-1].id;
     setRows(old=>old.concat(batch));
@@ -57,7 +62,12 @@ export function Conversation({thread}:{thread:Thread}) {
   },[refresh]);
   useEffect(()=>{
     if(stick.current && log.current) log.current.scrollTop=log.current.scrollHeight;
-  },[rows,photo]);
+  },[rows,photo,assistant]);
+
+  const status=rows.at(-1)?.order?.status;
+  const available=enabled && ready && !offline && !["pending","in_progress","paused"].includes(status??"");
+  if(assistant && !thread.staff && (demo || available))
+    return <Assistant demo={demo} close={()=>setAssistant(false)}/>;
 
   return <>
     <div className="chat-log" ref={log} role="log" aria-label="Сообщения" onScroll={e=>{
@@ -91,6 +101,8 @@ export function Conversation({thread}:{thread:Thread}) {
     </div>
     {offline && <p role="status">Чат недоступен. Пробуем подключиться…</p>}
     {error && <p role="alert">{error}</p>}
+    {available && !photo && !body && !busy &&
+      <button className="assistant-switch" onClick={()=>setAssistant(true)}>Спросить ИИ-помощника</button>}
     <form className="composer" onSubmit={async e=>{
       e.preventDefault();
       if(busy||(!body.trim()&&!photo)) return;

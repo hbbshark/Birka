@@ -2,11 +2,33 @@
 
 import { requestContext } from "@/lib/requests-server";
 import { validRequestId } from "@/lib/requests";
+import { validQuestion, allowQuestion, answer } from "@/lib/assistant.mjs";
+
+export async function askAssistant(question:string) {
+  try {
+    if (!validQuestion(question)) return {state:"error"};
+    const ctx = await requestContext();
+    if (!ctx || ctx.staff) return {state:"error"};
+    if (!allowQuestion(ctx.userId)) return {state:"limit"};
+    const {data,error} = await ctx.supabase.from("chat_messages")
+      .select("from_staff,request_id,order:service_requests(status)")
+      .eq("guest_id",ctx.userId).order("id",{ascending:false}).limit(1)
+      .maybeSingle<{from_staff:boolean;request_id:string|null;order:{status:string}|null}>();
+    if (error) return {state:"error"};
+    if (data?.request_id && (!data.order || ["pending","in_progress","paused"].includes(data.order.status)))
+      return {state:"staff"};
+    const catalog = await ctx.supabase.from("services").select("name,price,pricing_mode")
+      .eq("is_active",true).order("slug");
+    if (catalog.error) return {state:"error"};
+    const result = await answer(question,catalog.data);
+    return {state:result.state,text:result.text};
+  } catch { return {state:"error"}; }
+}
 
 export type Thread = { guest: string; request: string | null; staff: boolean };
 export type Message = {
   id: number; body: string; photo: string | null; created_at: string; from_staff: boolean;
-  order: { service: {name:string} } | null;
+  order: { status:string; service: {name:string} } | null;
 };
 
 async function database(thread: Thread) {
@@ -20,7 +42,7 @@ export async function messages(thread: Thread, after = 0, before = 0) {
   try {
     const db = await database(thread);
     let query = db.from("chat_messages")
-      .select("id,body,photo,created_at,from_staff,order:service_requests(service:services(name))")
+      .select("id,body,photo,created_at,from_staff,order:service_requests(status,service:services(name))")
       .eq("guest_id",thread.guest);
     if (thread.staff) query = thread.request ? query.eq("request_id",thread.request) : query.is("request_id",null);
     if (after) query = query.gt("id",after);

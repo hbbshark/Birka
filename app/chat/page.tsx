@@ -13,7 +13,8 @@ import { BackHeader } from "@/components/ui/back-header";
 import { Conversation } from "./conversation";
 import "./chat.css";
 
-type Props = {searchParams: Promise<{request?:string; guest?:string}>};
+import { provider } from "@/lib/assistant.mjs";
+type Props = {searchParams: Promise<{request?:string; guest?:string;llm?:string}>};
 type Order = {
   user_id:string; request_number:number; room_number:string; quantity:number; expected_at:string|null;
   guest:{display_name:string}; service:{name:string;slug:string};status:string;
@@ -23,7 +24,7 @@ async function Chat({searchParams}:Props) {
   const ctx = await requestContext().catch(()=>undefined);
   if (ctx === null) redirect("/login");
   if (!ctx) return <InfoCard title="Не удалось открыть чат">Обновите страницу</InfoCard>;
-  const {request,guest} = await searchParams;
+  const {request,guest,llm} = await searchParams;
   const {staff,supabase} = ctx;
   if (staff && !request && !guest) {
     const {data} = await supabase.from("support_inbox").select("guest_id,display_name").order("last_id",{ascending:false});
@@ -65,7 +66,9 @@ async function Chat({searchParams}:Props) {
       <Image src={"/birka/"+order.service.slug+".png"} width={48} height={48} alt=""/>
       <div><h2>{order.service.name}</h2><p>Заявка №{order.request_number} · {order.expected_at ? "До "+new Date(order.expected_at).toLocaleTimeString("ru",{timeZone:"Europe/Moscow",hour:"2-digit",minute:"2-digit"}) : "Время уточняется"}</p></div>
     </section>}
-    <Conversation key={owner+(request??"")} thread={{staff,guest:owner,request:staff ? request??null : null}}/>
+    <Conversation key={owner+(request??"")+(llm??"")} enabled={!staff && !!provider()}
+      demo={!staff && ["loading","error","timeout"].includes(llm??"") ? llm : undefined}
+      thread={{staff,guest:owner,request:staff ? request??null : null}}/>
     {!staff && <BottomNavigation activeTab="chat"/>}
   </main>;
 }
